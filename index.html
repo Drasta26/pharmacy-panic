@@ -26,9 +26,10 @@
     <button class="big ghost" id="btnPractice">📚 Practice <small>no timer, pick a topic</small></button>
     <div class="topics" id="topics"></div>
     <button class="big ghost" id="btnStats">📊 My stats</button>
-    <div class="how">
-      <b>How to play:</b> each card is a patient or prescription. <b>Swipe</b> (or tap a button, or use ← →) to pick. Be right, be fast, build combos. Wrong answers earn ⚖️ strikes.
-    </div>
+    <details class="how" id="how">
+      <summary><b>How to play</b> (10 seconds)</summary>
+      Each card is a patient or prescription. <b>Swipe</b> (or tap a button, or use ← →) to pick. Be right, be fast, build 🔥 combos. Wrong answers earn ⚖️ strikes. Every answer teaches you a 💡 pearl.
+    </details>
     <p class="disclaimer">For education and fun. UK practice. Always check the current BNF, SmPC and local guidance.</p>
   </section>
 
@@ -80,10 +81,10 @@
     <div class="rank" id="rRank"></div>
     <div class="grid" id="rGrid"></div>
     <button class="big primary" id="btnShare">📤 Challenge your pharmacy mates</button>
+    <pre class="preview" id="rPreview"></pre>
+    <div class="row"><button class="big hot" id="btnAgain">🔁 Again</button><button class="big ghost" id="btnHome">🏠 Home</button></div>
     <div class="nextdaily" id="rNext"></div>
     <div class="rstats" id="rStats"></div>
-    <button class="big hot" id="btnAgain">🔁 Play again</button>
-    <button class="big ghost" id="btnHome">🏠 Home</button>
     <div class="recap" id="rRecap"></div>
   </section>
 

@@ -14,6 +14,7 @@ save.best = save.best || 0;
 save.daily = save.daily || {};      // dayNo -> {grid, score, right}
 save.played = save.played || 0;
 save.mute = !!save.mute;
+save.mistakes = save.mistakes || [];
 const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(save)); } catch {} };
 
 // ---------- helpers ----------
@@ -75,7 +76,7 @@ function buildDeck(mode) {
     return deck.map(c => ({ c, flip: r() < 0.5 }));
   }
   if (mode === "practice") {
-    let pool = S_topic === "weak" ? CARDS.filter(c => c.cat === weakest()) : S_topic === "all" ? CARDS : CARDS.filter(c => c.cat === S_topic);
+    let pool = S_topic === "mistakes" ? CARDS.filter(c => save.mistakes.includes(c.id)) : S_topic === "weak" ? CARDS.filter(c => c.cat === weakest()) : S_topic === "all" ? CARDS : CARDS.filter(c => c.cat === S_topic);
     if (!pool.length) pool = CARDS;
     return shuffle(pool).slice(0, 10).map(c => ({ c, flip: Math.random() < 0.5 }));
   }
@@ -87,7 +88,7 @@ function buildDeck(mode) {
 
 function start(mode) {
   S = { mode, deck: buildDeck(mode), i: 0, score: 0, streak: 0, bestStreak: 0, lives: 3, right: 0, answered: 0,
-        grid: [], wrong: [], minutes: 9 * 60, locked: false, timer: null, tLeft: 0, tMax: 0, cleared: 0 };
+        grid: [], wrong: [], chaos: shuffle(CHAOS), minutes: 9 * 60, locked: false, timer: null, tLeft: 0, tMax: 0, cleared: 0 };
   show("game");
   $("sheet").classList.remove("show");
   renderHud();
@@ -131,7 +132,7 @@ function nextCard() {
   void card.offsetWidth; card.classList.add("enter");
   // queue chaos every few cards for flavour
   const ch = $("chaos");
-  if (S.i > 0 && Math.random() < 0.45) { ch.textContent = pick(CHAOS); ch.classList.add("show"); }
+  if (S.i > 0 && Math.random() < 0.45) { ch.textContent = S.chaos.length ? S.chaos.pop() : pick(CHAOS); ch.classList.add("show"); }
   else ch.classList.remove("show");
   S.locked = false;
   S.tMax = S.tLeft = timeLimit();
@@ -176,6 +177,8 @@ function choose(side) {
   let gained = 0;
   if (right) {
     S.streak++; S.right++; cs.right++;
+    save.mistakes = save.mistakes.filter(id => id !== c.id);
+    if (S.mode === "rush" && S.streak % 10 === 0 && S.lives < 3) { S.lives++; setTimeout(() => toast("☕ Coffee break! +1 ⚖️ life back"), 500); }
     S.bestStreak = Math.max(S.bestStreak, S.streak);
     gained = Math.round((100 + (S.tMax ? 50 * (S.tLeft / S.tMax) : 0)) * multiplier());
     S.score += gained;
@@ -187,6 +190,7 @@ function choose(side) {
     S.streak = 0; S.lives--;
     S.grid.push(side ? "🟥" : "⏰");
     S.wrong.push(c);
+    if (!save.mistakes.includes(c.id)) save.mistakes.push(c.id);
     sfx.bad(); buzz([60, 40, 60]);
     $("deck").classList.remove("shake"); void $("deck").offsetWidth; $("deck").classList.add("shake");
   }
@@ -258,6 +262,8 @@ function end() {
     (S.mode === "rush" ? `<div><b>${save.best.toLocaleString()}</b>personal best</div><div><b>${nextRankText()}</b>next rank</div>` : "");
   const seen = new Set();
   const wrong = S.wrong.filter(c => !seen.has(c.id) && seen.add(c.id));
+  $("rPreview").textContent = S.mode === "practice" ? "" : shareText();
+  $("rPreview").style.display = S.mode === "practice" ? "none" : "";
   $("rRecap").innerHTML = wrong.length
     ? `<h3>📚 Learn from today's near-misses</h3>` + wrong.map(c =>
         `<div class="item"><b>${esc(c.who)}:</b> ${esc(c.text)}<br><span class="a">✔ ${esc(c.ok)}</span><br>${esc(c.pearl)}</div>`).join("")
@@ -346,7 +352,7 @@ function confetti() {
   (function draw() {
     ctx.clearRect(0, 0, cv.width, cv.height);
     bits.forEach(b => { b.x += b.vx; b.y += b.vy; b.vy += 0.05; ctx.font = b.s + "px serif"; ctx.fillText(b.e, b.x, b.y); });
-    if (++f < 200) requestAnimationFrame(draw); else ctx.clearRect(0, 0, cv.width, cv.height);
+    if (++f < 150) requestAnimationFrame(draw); else ctx.clearRect(0, 0, cv.width, cv.height);
   })();
 }
 
@@ -355,7 +361,8 @@ $("btnDaily").onclick = () => start("daily");
 $("btnRush").onclick = () => start("rush");
 $("btnPractice").onclick = () => {
   const w = weakest();
-  $("topics").innerHTML = (w ? `<button class="chip weak" data-t="weak">🎯 My weak spot: ${esc(w)}</button>` : "") +
+  const nm = save.mistakes.length;
+  $("topics").innerHTML = (nm ? `<button class="chip weak" data-t="mistakes">🔁 Revise my mistakes (${nm})</button>` : "") + (w ? `<button class="chip weak" data-t="weak">🎯 My weak spot: ${esc(w)}</button>` : "") +
     `<button class="chip" data-t="all">🎲 Everything</button>` + TOPICS.map(t => `<button class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join("");
   $("topics").classList.toggle("show");
 };
