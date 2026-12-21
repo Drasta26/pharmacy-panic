@@ -22,8 +22,9 @@
   <div class="layer l-window" data-depth="6">
     <div class="sky"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div></div>
   </div>
-  <div class="layer l-shelves" data-depth="14" id="shelves"></div>
-  <div class="layer l-deco" data-depth="24"><div class="plant">🪴</div><div class="wallclock">🕰️</div><div class="cross">✚</div></div>
+  <div class="layer tower left" id="towerL"></div>
+  <div class="layer tower right" id="towerR"></div>
+  <div class="layer l-deco" data-depth="24"><div class="wallclock">🕰️</div><div class="cross">✚</div></div>
 </div>
 
 <div id="app">
@@ -56,6 +57,7 @@
       <button class="big hot" id="btnRush"><span class="ico">🔥</span><span class="lbl">Rush Hour<small>endless · 3 strikes</small></span></button>
       <button class="big soft" id="btnPractice"><span class="ico">📚</span><span class="lbl">Practice<small>no timer · pick a topic</small></span></button>
       <div class="topics" id="topics"></div>
+      <button class="big soft" id="btnLeader"><span class="ico">🏆</span><span class="lbl">Leaderboard<small>optional · sign in only if you want</small></span></button>
       <button class="big soft" id="btnStats"><span class="ico">📊</span><span class="lbl">My stats<small>strengths and weak spots</small></span></button>
     </div>
 
@@ -63,6 +65,7 @@
       <summary>How to play (10 seconds) ▾</summary>
       A patient walks up to your counter. <b>Swipe</b> their speech bubble, tap an answer, or use ← →. Be right, be quick (the queue is growing!), build 🔥 combos. Wrong answers earn ⚖️ strikes. Every answer teaches you a 💡 pearl.
     </details>
+    <div class="ixstrip" aria-label="Dangerous drug pairs"></div>
     <p class="disclaimer">For education and fun. UK practice. Always check the current BNF, SmPC and local guidance.</p>
   </section>
 
@@ -112,6 +115,7 @@
     <div class="counter">
       <div class="gamebar">
         <button class="mini" id="btnQuit">✖ Quit</button>
+        <div class="ixstrip small" aria-hidden="true"></div>
         <button class="mini" id="btnMute">🔊</button>
       </div>
     </div>
@@ -135,10 +139,22 @@
       <div class="grid" id="rGrid"></div>
       <button class="big primary" id="btnShare"><span class="ico">📤</span><span class="lbl">Challenge your pharmacy mates</span></button>
       <pre class="preview" id="rPreview"></pre>
+      <button class="big soft" id="btnPost" style="justify-content:center">🏆 Post to leaderboard (optional)</button>
       <div class="row"><button class="big hot" id="btnAgain">🔁 Again</button><button class="big soft" id="btnHome">🏠 Home</button></div>
       <div class="nextdaily" id="rNext"></div>
       <div class="rstats" id="rStats"></div>
       <details class="recap" id="rRecap"></details>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD -->
+  <section id="leader" class="screen">
+    <div class="paper">
+      <h2>🏆 Leaderboard</h2>
+      <div class="lbtabs"><button class="lbtab on" data-t="rush">🔥 Rush Hour</button><button class="lbtab" data-t="daily">📅 Today's shift</button></div>
+      <div id="lbBody"></div>
+      <p class="lbauth" id="lbAuth"></p>
+      <button class="big soft" id="btnLeaderBack" style="justify-content:center">🏠 Home</button>
     </div>
   </section>
 
@@ -152,11 +168,24 @@
   </section>
 </div>
 
+<div class="modal" id="lbModal">
+  <form class="paper" id="lbForm">
+    <h2>Join the leaderboard</h2>
+    <p class="tag">Optional. Pick a display name (no real names needed). We email you a one-tap sign-in link: no password.</p>
+    <input id="lbName" maxlength="20" minlength="2" required placeholder="Display name, e.g. LocumLegend" autocomplete="nickname">
+    <div id="lbEmailRow"><input id="lbEmail" type="email" required placeholder="Email for the sign-in link" autocomplete="email"></div>
+    <button class="big primary" type="submit" style="justify-content:center">Send my sign-in link</button>
+    <p class="tag" id="lbMsg"></p>
+    <button class="linkbtn" type="button" id="lbClose">No thanks, keep playing</button>
+  </form>
+</div>
 <div class="flash" id="flash"></div>
 <div class="nooo" id="nooo"><span>N</span><span>O</span><span>O</span><span>O</span><span>O</span><span>O</span><span>!</span><small>serious interaction</small></div>
 <canvas id="confetti"></canvas>
 <script src="cards.js"></script>
+<script src="config.js"></script>
 <script src="scene.js"></script>
 <script src="game.js"></script>
+<script src="leaderboard.js"></script>
 </body>
 </html>

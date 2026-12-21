@@ -455,6 +455,6 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && S &
 })();
 
 window.__muted = () => save.mute;
-window.__game = { start, choose, next, get state() { return S; } }; // test hook
+window.__game = { start, choose, next, todayNo, get state() { return S; } }; // test hook
 renderHome();
 })();
