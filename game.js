@@ -15,6 +15,7 @@ save.daily = save.daily || {};      // dayNo -> {grid, score, right}
 save.played = save.played || 0;
 save.mute = !!save.mute;
 save.mistakes = save.mistakes || [];
+save.seen = save.seen || [];
 const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(save)); } catch {} };
 
 // ---------- helpers ----------
@@ -88,7 +89,7 @@ function buildDeck(mode) {
 
 function start(mode) {
   S = { mode, deck: buildDeck(mode), i: 0, score: 0, streak: 0, bestStreak: 0, lives: 3, right: 0, answered: 0,
-        grid: [], wrong: [], chaos: shuffle(CHAOS), minutes: 9 * 60, locked: false, timer: null, tLeft: 0, tMax: 0, cleared: 0 };
+        rank: null, grid: [], wrong: [], chaos: shuffle(CHAOS), minutes: 9 * 60, locked: false, timer: null, tLeft: 0, tMax: 0, cleared: 0 };
   show("game");
   $("sheet").classList.remove("show");
   renderHud();
@@ -106,7 +107,7 @@ function renderHud() {
   const ampm = h >= 12 ? "PM" : "AM", h12 = ((h + 11) % 12) + 1;
   $("clock").textContent = `🕘 ${h12}:${String(m).padStart(2, "0")} ${ampm}`;
   const len = S.mode === "daily" ? DAILY_LEN : 10;
-  $("lives").innerHTML = S.mode === "rush" ? "⚖️".repeat(S.lives) + "▫️".repeat(3 - S.lives)
+  $("lives").innerHTML = S.mode === "rush" ? "⚖️".repeat(S.lives) + "<span style='opacity:.25'>⚖️</span>".repeat(3 - S.lives)
     : `<span class="dots">${S.grid.join("")}${"⬜".repeat(Math.max(0, len - S.grid.length))}</span>`;
   $("score").textContent = S.score.toLocaleString();
   const mult = multiplier();
@@ -135,6 +136,7 @@ function nextCard() {
   if (S.i > 0 && Math.random() < 0.45) { ch.textContent = S.chaos.length ? S.chaos.pop() : pick(CHAOS); ch.classList.add("show"); }
   else ch.classList.remove("show");
   S.locked = false;
+  if (!save.played && S.i === 0) setTimeout(() => toast("👆 Swipe the card, or tap an answer"), 350);
   S.tMax = S.tLeft = timeLimit();
   if (S.tMax) startTimer(); else { clearInterval(S.timer); $("timerBar").style.width = "100%"; $("timerNum").textContent = "∞"; }
   renderHud();
@@ -174,6 +176,7 @@ function choose(side) {
   S.answered++; S.i++; S.minutes += S.mode === "daily" ? 54 : 18;
   const cs = save.cat[c.cat] = save.cat[c.cat] || { right: 0, total: 0 };
   cs.total++;
+  if (!save.seen.includes(c.id)) save.seen.push(c.id);
   let gained = 0;
   if (right) {
     S.streak++; S.right++; cs.right++;
@@ -185,7 +188,7 @@ function choose(side) {
     S.grid.push("🟩");
     sfx.good(Math.min(S.streak, 10)); buzz(20);
     const sc = $("score").parentElement; sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump");
-    if (S.streak === 3 || S.streak === 6 || S.streak === 10 || S.streak === 15) toast(`🔥 ${S.streak} streak! x${multiplier()}`);
+    if (S.streak === 3 || S.streak === 6 || S.streak === 10 || S.streak === 15) { toast(`🔥 ${S.streak} streak! x${multiplier()}`); buzz([20, 40, 20]); }
   } else {
     S.streak = 0; S.lives--;
     S.grid.push(side ? "🟥" : "⏰");
@@ -195,6 +198,8 @@ function choose(side) {
     $("deck").classList.remove("shake"); void $("deck").offsetWidth; $("deck").classList.add("shake");
   }
   flash(right ? "good" : "bad");
+  $("reactWho").textContent = c.emoji;
+  $("reactSay").textContent = right ? pick(HAPPY) : side ? pick(SAD) : "'Hello?? I've been waiting AGES' 😤";
   $("reactEmoji").textContent = right ? pick(["😍", "🥳", "🙌", "😎", "💚"]) : side ? pick(["💀", "😵", "🚑", "🤦", "😱"]) : "🐌";
   $("reactPts").textContent = right ? `+${gained}` : S.mode === "rush" ? "-⚖️" : "";
   const rc = $("react"); rc.classList.remove("show"); void rc.offsetWidth; rc.classList.add("show");
@@ -208,6 +213,8 @@ function choose(side) {
   $("quip").textContent = right ? pick(PRAISE) : side ? (c.roast && Math.random() < 0.7 ? c.roast : pick(ROAST)) : "The queue ate you alive 🐌";
   $("qrecap").innerHTML = `${esc(c.text)}<br><b>✔ ${esc(c.ok)}</b>`;
   $("pearl").textContent = c.pearl;
+  $("pearlTopic").textContent = "🎓 " + c.cat;
+  checkRankUp();
   const over = S.mode === "rush" && S.lives <= 0;
   const last = S.mode !== "rush" && S.i >= S.deck.length;
   if (S.mode === "rush" && S.lives === 1 && !right) setTimeout(() => toast("⚠️ Last strike! The GPhC is watching"), 300);
@@ -223,6 +230,14 @@ function next() {
   setTimeout(nextCard, 150);
 }
 
+const HAPPY = ["'You're a lifesaver!' 🥹", "'Best pharmacist in town!' ⭐", "'I'm telling everyone about you' 📣", "'Can I have you as my GP?' 😂", "'Bless you, love' 💐", "'Five stars, no notes' ✨"];
+const SAD = ["'I'm writing to my MP' ✉️", "'I'll just Google it next time' 📱", "'That's not what the internet said' 🙄", "'Can I speak to the manager?' 💅", "'I'm going to Boots' 🚶", "'My cat knows more than you' 🐈"];
+function checkRankUp() {
+  if (S.mode !== "rush") return;
+  const r = rankFor(RUSH_RANKS, S.score);
+  if (S.rank && r[0] > S.rank[0]) { setTimeout(() => { toast(`🎖️ Promoted: ${r[1]} ${r[2]}`); sfx.win(); buzz([30, 30, 30]); }, 450); }
+  S.rank = r;
+}
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.remove("show"); void t.offsetWidth; t.classList.add("show"); }
 
 // ---------- end ----------
@@ -264,13 +279,14 @@ function end() {
   const wrong = S.wrong.filter(c => !seen.has(c.id) && seen.add(c.id));
   $("rPreview").textContent = S.mode === "practice" ? "" : shareText();
   $("rPreview").style.display = S.mode === "practice" ? "none" : "";
+  $("rRecap").open = false;
   $("rRecap").innerHTML = wrong.length
-    ? `<h3>📚 Learn from today's near-misses</h3>` + wrong.map(c =>
+    ? `<summary>📚 Learn from your ${wrong.length} near-miss${wrong.length > 1 ? "es" : ""} (tap to open) ▾</summary>` + wrong.map(c =>
         `<div class="item"><b>${esc(c.who)}:</b> ${esc(c.text)}<br><span class="a">✔ ${esc(c.ok)}</span><br>${esc(c.pearl)}</div>`).join("")
-    : `<h3>🏆 Zero mistakes. Your patients are very lucky.</h3>`;
+    : `<summary>🏆 Zero mistakes. Your patients are very lucky.</summary>`;
   if ((S.mode !== "rush" && S.right >= 8) || newBest || (beat && S.score > beat)) { confetti(); sfx.win(); }
 }
-const nextRankText = () => { const n = RUSH_RANKS.find(r => r[0] > save.best); return n ? `${n[2]} ${n[0].toLocaleString()}` : "👑 maxed"; };
+const nextRankText = () => { const n = RUSH_RANKS.find(r => r[0] > S.score); return n ? `${n[2]} ${n[1]} at ${n[0].toLocaleString()}` : "👑 maxed"; };
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 
 function untilTomorrow() { const d = new Date(), t = new Date(d); t.setHours(24, 0, 0, 0); const m = Math.round((t - d) / 60000); return `${Math.floor(m / 60)}h ${m % 60}m`; }
@@ -279,15 +295,16 @@ function shareText() {
   const base = location.href.split("#")[0].split("?")[0];
   const url = S.mode === "rush" ? `${base}?beat=${S.score}` : base;
   if (S.mode === "daily") {
-    return `💊 Pharmacy Panic, Daily Shift #${todayNo()}\n${S.grid.join("")} ${S.right}/${DAILY_LEN}\n${rankFor(DAILY_RANKS, S.right)[2]} ${rankFor(DAILY_RANKS, S.right)[1]} · 🔥${S.bestStreak}\nCan you survive the shift? ${url}`;
+    const r = rankFor(DAILY_RANKS, S.right);
+    return `💊 Pharmacy Panic #${todayNo()} ${S.right}/${DAILY_LEN}\n${S.grid.join("")}\n${r[2]} ${r[1]}\n${url}`;
   }
   const r = rankFor(RUSH_RANKS, S.score);
-  return `💊 Pharmacy Panic, Rush Hour\n${S.grid.slice(-20).join("")}\nI'm a ${r[1]} ${r[2]}: ${S.score.toLocaleString()} pts, ${S.right} patients saved, 🔥${S.bestStreak} combo\nBet you can't beat me 👀 ${url}`;
+  return `💊 Pharmacy Panic: Rush Hour\n${r[2]} ${r[1]} · ${S.score.toLocaleString()} pts · 🔥${S.bestStreak}\n${S.grid.slice(-15).join("")}\nBeat me 👀 ${url}`;
 }
 async function share() {
   const text = shareText();
   try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(text); toastResult("📋 Copied! Paste it in your group chat"); }
+  try { await navigator.clipboard.writeText(text); toastResult("✅ Copied! Paste it in your group chat"); }
   catch { prompt("Copy your score:", text); }
 }
 function toastResult(msg) { const b = $("btnShare"); const o = b.textContent; b.textContent = msg; setTimeout(() => b.textContent = o, 2200); }
@@ -296,7 +313,7 @@ function toastResult(msg) { const b = $("btnShare"); const o = b.textContent; b.
 function renderStats() {
   const cats = Object.entries(save.cat).sort((a, b) => b[1].total - a[1].total);
   const days = Object.keys(save.daily).length;
-  let html = `<div class="rstats"><div><b>${save.played}</b>shifts played</div><div><b>${save.best.toLocaleString()}</b>Rush best</div><div><b>${days}</b>daily shifts</div><div><b>${streakDays()}🔥</b>day streak</div></div>`;
+  let html = `<div class="rstats"><div><b>${save.played}</b>shifts played</div><div><b>${save.best.toLocaleString()}</b>Rush best</div><div><b>${days}</b>daily shifts</div><div><b>${streakDays()}🔥</b>day streak</div><div><b>${save.seen.length}/${CARDS.length}</b>cards discovered</div><div><b>${save.mistakes.length}</b>to revise</div></div>`;
   if (!cats.length) html += `<p class="tag">Play a shift to see your strengths and weak spots.</p>`;
   else {
     html += `<h3 style="margin:12px 0 4px">Accuracy by topic</h3>`;

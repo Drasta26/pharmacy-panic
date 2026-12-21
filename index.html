@@ -43,7 +43,7 @@
     <div class="timer"><div id="timerBar"></div><span id="timerNum"></span></div>
     <div class="chaos" id="chaos"></div>
     <div class="deck" id="deck">
-      <div class="react" id="react"><div class="r-big" id="reactEmoji"></div><div class="r-pts" id="reactPts"></div></div>
+      <div class="react" id="react"><div class="r-pat"><span id="reactWho"></span><span class="r-badge" id="reactEmoji"></span></div><div class="r-pts" id="reactPts"></div><div class="r-say" id="reactSay"></div></div>
       <div class="card" id="card">
         <div class="stamp left" id="stampL"></div>
         <div class="stamp right" id="stampR"></div>
@@ -68,7 +68,7 @@
       <div class="verdict" id="verdict"></div>
       <div class="quip" id="quip"></div>
       <div class="qrecap" id="qrecap"></div>
-      <div class="pearl"><b>💡 Pearl</b><p id="pearl"></p></div>
+      <div class="pearl"><b>💡 Pearl</b> <span class="topic" id="pearlTopic"></span><p id="pearl"></p></div>
       <button class="big primary" id="btnNext">Next patient ▶</button>
     </div>
     <div class="toast" id="toast"></div>
@@ -85,7 +85,7 @@
     <div class="row"><button class="big hot" id="btnAgain">🔁 Again</button><button class="big ghost" id="btnHome">🏠 Home</button></div>
     <div class="nextdaily" id="rNext"></div>
     <div class="rstats" id="rStats"></div>
-    <div class="recap" id="rRecap"></div>
+    <details class="recap" id="rRecap"></details>
   </section>
 
   <!-- STATS -->
