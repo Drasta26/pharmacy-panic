@@ -129,7 +129,11 @@ function nextCard() {
   $("stampL").textContent = S.cur.left; $("stampR").textContent = S.cur.right;
   const card = $("card");
   card.className = "card" + (S.mode === "rush" && S.lives === 1 ? " lastlife" : "");
-  $("react").classList.remove("show"); card.style.transform = ""; card.style.opacity = "";
+  $("react").classList.remove("show");
+  $("reactSay").classList.remove("show");
+  const pe = $("cardEmoji"); pe.className = "p-emoji"; void pe.offsetWidth; pe.classList.add("walk");
+  setPip("");
+  $("qPeople").textContent = "🧍"; S.crowd = 1; card.style.transform = ""; card.style.opacity = "";
   void card.offsetWidth; card.classList.add("enter");
   // queue chaos every few cards for flavour
   const ch = $("chaos");
@@ -154,6 +158,8 @@ function startTimer() {
     bar.style.backgroundPosition = ((1 - pct) * 100) + "% 0";
     const sec = Math.ceil(S.tLeft);
     $("timerNum").textContent = sec + "s";
+    const crowd = 1 + Math.floor((1 - pct) * 7);
+    if (crowd !== S.crowd) { S.crowd = crowd; $("qPeople").textContent = QUEUE.slice(0, crowd).join(""); }
     if (sec <= 3 && sec < lastSec) sfx.tick();
     lastSec = sec;
     if (left <= 0) { clearInterval(S.timer); choose(null); }
@@ -198,8 +204,10 @@ function choose(side) {
     $("deck").classList.remove("shake"); void $("deck").offsetWidth; $("deck").classList.add("shake");
   }
   flash(right ? "good" : "bad");
-  $("reactWho").textContent = c.emoji;
   $("reactSay").textContent = right ? pick(HAPPY) : side ? pick(SAD) : "'Hello?? I've been waiting AGES' 😤";
+  const rs = $("reactSay"); rs.classList.remove("show"); void rs.offsetWidth; rs.classList.add("show");
+  const pe = $("cardEmoji"); pe.className = "p-emoji"; void pe.offsetWidth; pe.classList.add(right ? "happy" : "cross");
+  setPip(right ? "jump" : "sad");
   $("reactEmoji").textContent = right ? pick(["😍", "🥳", "🙌", "😎", "💚"]) : side ? pick(["💀", "😵", "🚑", "🤦", "😱"]) : "🐌";
   $("reactPts").textContent = right ? `+${gained}` : S.mode === "rush" ? "-⚖️" : "";
   const rc = $("react"); rc.classList.remove("show"); void rc.offsetWidth; rc.classList.add("show");
@@ -219,7 +227,7 @@ function choose(side) {
   const last = S.mode !== "rush" && S.i >= S.deck.length;
   if (S.mode === "rush" && S.lives === 1 && !right) setTimeout(() => toast("⚠️ Last strike! The GPhC is watching"), 300);
   $("btnNext").textContent = over ? "😵 See my results" : last ? "🏁 Finish shift" : "Next patient ▶";
-  setTimeout(() => $("sheet").classList.add("show"), 220);
+  setTimeout(() => $("sheet").classList.add("show"), 650);
 }
 
 function next() {
@@ -232,6 +240,21 @@ function next() {
 
 const HAPPY = ["'You're a lifesaver!' 🥹", "'Best pharmacist in town!' ⭐", "'I'm telling everyone about you' 📣", "'Can I have you as my GP?' 😂", "'Bless you, love' 💐", "'Five stars, no notes' ✨"];
 const SAD = ["'I'm writing to my MP' ✉️", "'I'll just Google it next time' 📱", "'That's not what the internet said' 🙄", "'Can I speak to the manager?' 💅", "'I'm going to Boots' 🚶", "'My cat knows more than you' 🐈"];
+const QUEUE = ["🧍", "🧍‍♀️", "👵", "🧑‍🦯", "👨‍🍼", "🧔", "💁", "🙋‍♂️"];
+const JOKES = [
+  "Why did the pharmacist go to art school? To learn to draw up prescriptions 🎨",
+  "I told a joke about paracetamol. It didn't go down well... it went down in 30 minutes ⏱️",
+  "My favourite exercise? Running out of stock 🏃",
+  "What's a pharmacist's favourite TV show? Breaking Bad... for legal reasons, no 🙅",
+  "Sore throat? Have you tried NOT licking the PIN pad 🤔",
+  "I'm a pill. My personality is 'take me with food' 🍽️",
+  "Knock knock. Who's there? Owing. Owing who? Owing you since Tuesday 📦",
+  "Why are pharmacists great at parties? They know all the best mixers... and the interactions 🍸",
+  "My love language is a correctly written CD prescription 💌",
+  "Tap me again and I'll report it on Yellow Card 🟨"
+];
+const POKES = ["'Oi! Personal space!' 😤", "'Is it ready yet?' ⏰", "'I only want a bag' 🛍️", "'Do you do ear piercing?' 👂", "'My doctor said you'd know' 🤷"];
+function setPip(cls) { document.querySelectorAll("[data-pip]").forEach(p => { p.classList.remove("sad", "jump", "wow"); if (cls) { void p.offsetWidth; p.classList.add(cls); } }); }
 function checkRankUp() {
   if (S.mode !== "rush") return;
   const r = rankFor(RUSH_RANKS, S.score);
@@ -296,10 +319,10 @@ function shareText() {
   const url = S.mode === "rush" ? `${base}?beat=${S.score}` : base;
   if (S.mode === "daily") {
     const r = rankFor(DAILY_RANKS, S.right);
-    return `💊 Pharmacy Panic #${todayNo()} ${S.right}/${DAILY_LEN}\n${S.grid.join("")}\n${r[2]} ${r[1]}\n${url}`;
+    return `💊 Script Happens #${todayNo()} ${S.right}/${DAILY_LEN}\n${S.grid.join("")}\n${r[2]} ${r[1]}\n${url}`;
   }
   const r = rankFor(RUSH_RANKS, S.score);
-  return `💊 Pharmacy Panic: Rush Hour\n${r[2]} ${r[1]} · ${S.score.toLocaleString()} pts · 🔥${S.bestStreak}\n${S.grid.slice(-15).join("")}\nBeat me 👀 ${url}`;
+  return `💊 Script Happens: Rush Hour\n${r[2]} ${r[1]} · ${S.score.toLocaleString()} pts · 🔥${S.bestStreak}\n${S.grid.slice(-15).join("")}\nBeat me 👀 ${url}`;
 }
 async function share() {
   const text = shareText();
@@ -350,6 +373,7 @@ function renderHome() {
   card.addEventListener("pointermove", e => {
     if (x0 === null) return; dx = e.clientX - x0;
     card.style.transform = `translateX(${dx}px) rotate(${dx / 14}deg)`; setStamps();
+    window.setParallax && setParallax(-dx / 120, 0);
   });
   const up = () => {
     if (x0 === null) return; x0 = null;
@@ -403,6 +427,39 @@ document.addEventListener("keydown", e => {
 });
 // pause timer when tab hidden: count it as a quit to keep things fair and simple
 document.addEventListener("visibilitychange", () => { if (document.hidden && S && !S.locked && $("game").classList.contains("active")) { clearInterval(S.timer); S.paused = true; } else if (!document.hidden && S && S.paused) { S.paused = false; startTimer(); } });
+
+// ---------- scene: shelves, parallax, Pip ----------
+(function scene() {
+  const cols = ["#ff7a6b", "#21a091", "#ffc94d", "#5b9bff", "#bb7bff", "#ff9a7d", "#38c88a", "#ffffff"];
+  const caps = ["#ffffff", "#3d2b25", "#ff7a6b", "#21a091"];
+  let html = "";
+  for (let s = 0; s < 3; s++) {
+    html += `<div class="shelf">`;
+    for (let i = 0; i < 9; i++) {
+      const box = Math.random() < 0.35, w = box ? 26 + Math.random() * 16 : 16 + Math.random() * 12, h = box ? 24 + Math.random() * 18 : 28 + Math.random() * 26;
+      html += `<div class="btl${box ? " box" : ""}" style="--w:${w | 0}px;--h:${h | 0}px;--c:${pick(cols)};--cap:${pick(caps)}"></div>`;
+    }
+    html += `</div>`;
+  }
+  $("shelves").innerHTML = html;
+  const root = document.documentElement;
+  let raf = 0, tx = 0, ty = 0;
+  const apply = () => { raf = 0; root.style.setProperty("--px", tx.toFixed(3)); root.style.setProperty("--py", ty.toFixed(3)); };
+  window.setParallax = (x, y) => { tx = Math.max(-1, Math.min(1, x)); ty = Math.max(-1, Math.min(1, y)); if (!raf) raf = requestAnimationFrame(apply); };
+  addEventListener("pointermove", e => {
+    setParallax((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+    document.querySelectorAll("[data-pip]").forEach(p => {
+      const r = p.getBoundingClientRect(); if (!r.width) return;
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
+      p.style.setProperty("--ex", (dx / d * 3).toFixed(1) + "px"); p.style.setProperty("--ey", (dy / d * 3).toFixed(1) + "px");
+    });
+  });
+  addEventListener("deviceorientation", e => { if (e.gamma != null) setParallax(e.gamma / 30, (e.beta - 45) / 30); });
+  let j = 0;
+  $("pipHome").querySelector(".pip").onclick = () => { $("pipSay").textContent = JOKES[j++ % JOKES.length]; setPip("jump"); sfx.good(j % 5); };
+  $("pipGame").onclick = () => { setPip("wow"); toast(pick(["You've got this! 💪", "Deep breaths. Check the BNF 📘", "Coffee break soon ☕", "The queue believes in you 🙏"])); };
+  $("patient").onclick = () => { if (!S || S.locked) return; const rs = $("reactSay"); rs.textContent = pick(POKES); rs.classList.remove("show"); void rs.offsetWidth; rs.classList.add("show"); const pe = $("cardEmoji"); pe.className = "p-emoji"; void pe.offsetWidth; pe.classList.add("cross"); };
+})();
 
 window.__game = { start, choose, next, get state() { return S; } }; // test hook
 renderHome();

@@ -3,33 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Pharmacy Panic 💊 Survive the Shift</title>
-<meta name="claude:search" content="A swipe card game for pharmacy students and pharmacists. Each card is a patient or prescription; swipe to dispense, query or refer, then learn a short teaching pearl. Daily shift with a shareable emoji grid, endless rush mode with combos and ranks, and a no-timer practice mode. Similar to Reigns-style swipe games and Wordle-style daily puzzles.">
-<meta name="description" content="A fast, funny swipe game for pharmacy students, pre-regs and pharmacists. Save patients, dodge the GPhC, survive the shift.">
-<meta property="og:title" content="Pharmacy Panic 💊 Can you survive the shift?">
+<title>Script Happens 💊 The pharmacy game</title>
+<meta name="claude:search" content="A warm, illustrated swipe card game for pharmacy students and pharmacists set in a cosy pharmacy with parallax shelves and a pill mascot. Patients come to the counter with a speech bubble; swipe or tap to dispense, query or refer, then learn a short teaching pearl. Daily shift with a shareable emoji grid, endless rush mode with combos and ranks, and a no-timer practice mode. Similar to Reigns-style swipe games and Wordle-style daily puzzles.">
+<meta name="description" content="Script Happens: a funny swipe game for pharmacy students, pre-regs and pharmacists. Save patients, dodge the GPhC, survive the shift.">
+<meta property="og:title" content="Script Happens 💊 Can you survive the shift?">
 <meta property="og:description" content="Swipe to dispense or query. Funny, fast, and secretly educational. Built for pharmacy people.">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#fff3e2">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💊</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<!-- Illustrated pharmacy backdrop (parallax layers) -->
+<div class="scene" id="scene" aria-hidden="true">
+  <div class="layer l-wall"></div>
+  <div class="layer l-window" data-depth="6">
+    <div class="sky"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div></div>
+  </div>
+  <div class="layer l-shelves" data-depth="14" id="shelves"></div>
+  <div class="layer l-deco" data-depth="24"><div class="plant">🪴</div><div class="wallclock">🕰️</div><div class="cross">✚</div></div>
+</div>
+
 <div id="app">
 
   <!-- HOME -->
   <section id="home" class="screen active">
-    <div class="logo">💊</div>
-    <h1>Pharmacy <span>Panic</span></h1>
-    <p class="tag">Swipe to save patients. Dodge the GPhC.<br>Survive the shift.</p>
+    <div class="awning"></div>
+    <div class="sign layer-fg" data-depth="-6">
+      <div class="sign-board">
+        <span class="sign-small">the pharmacy game</span>
+        <h1>Script <span>Happens</span></h1>
+      </div>
+      <div class="open-tag">OPEN</div>
+    </div>
+
+    <div class="pip-wrap" id="pipHome">
+      <div class="pip" data-pip>
+        <div class="pip-top"></div><div class="pip-bot"></div>
+        <div class="eyes"><i><b></b></i><i><b></b></i></div>
+        <div class="mouth"></div>
+      </div>
+      <div class="pip-bubble" id="pipSay">Hi, I'm Pip! 💊 Tap me for a joke.</div>
+    </div>
+
     <div id="challenge" class="challenge"></div>
     <div id="streakBox" class="streak"></div>
-    <button class="big primary" id="btnDaily">📅 Daily Shift <small id="dailyLabel"></small></button>
-    <button class="big hot" id="btnRush">🔥 Rush Hour <small>endless, 3 strikes</small></button>
-    <button class="big ghost" id="btnPractice">📚 Practice <small>no timer, pick a topic</small></button>
-    <div class="topics" id="topics"></div>
-    <button class="big ghost" id="btnStats">📊 My stats</button>
+
+    <div class="menu">
+      <button class="big primary" id="btnDaily"><span class="ico">📅</span><span class="lbl">Daily Shift<small id="dailyLabel"></small></span></button>
+      <button class="big hot" id="btnRush"><span class="ico">🔥</span><span class="lbl">Rush Hour<small>endless · 3 strikes</small></span></button>
+      <button class="big soft" id="btnPractice"><span class="ico">📚</span><span class="lbl">Practice<small>no timer · pick a topic</small></span></button>
+      <div class="topics" id="topics"></div>
+      <button class="big soft" id="btnStats"><span class="ico">📊</span><span class="lbl">My stats<small>strengths and weak spots</small></span></button>
+    </div>
+
     <details class="how" id="how">
-      <summary><b>How to play</b> (10 seconds)</summary>
-      Each card is a patient or prescription. <b>Swipe</b> (or tap a button, or use ← →) to pick. Be right, be fast, build 🔥 combos. Wrong answers earn ⚖️ strikes. Every answer teaches you a 💡 pearl.
+      <summary>How to play (10 seconds) ▾</summary>
+      A patient walks up to your counter. <b>Swipe</b> their speech bubble, tap an answer, or use ← →. Be right, be quick (the queue is growing!), build 🔥 combos. Wrong answers earn ⚖️ strikes. Every answer teaches you a 💡 pearl.
     </details>
     <p class="disclaimer">For education and fun. UK practice. Always check the current BNF, SmPC and local guidance.</p>
   </section>
@@ -37,34 +69,52 @@
   <!-- GAME -->
   <section id="game" class="screen">
     <div class="hud">
-      <div class="clock" id="clock">09:00</div>
-      <div class="lives" id="lives"></div>
-      <div class="score"><span id="score">0</span><em id="combo"></em></div>
+      <div class="chip-hud" id="clock">9:00 AM</div>
+      <div class="chip-hud lives" id="lives"></div>
+      <div class="chip-hud score"><span id="score">0</span><em id="combo"></em></div>
     </div>
-    <div class="timer"><div id="timerBar"></div><span id="timerNum"></span></div>
+    <div class="queue">
+      <div class="q-track"><div id="timerBar"></div></div>
+      <div class="q-people" id="qPeople"></div>
+      <span id="timerNum"></span>
+    </div>
     <div class="chaos" id="chaos"></div>
+
     <div class="deck" id="deck">
-      <div class="react" id="react"><div class="r-pat"><span id="reactWho"></span><span class="r-badge" id="reactEmoji"></span></div><div class="r-pts" id="reactPts"></div><div class="r-say" id="reactSay"></div></div>
       <div class="card" id="card">
         <div class="stamp left" id="stampL"></div>
         <div class="stamp right" id="stampR"></div>
-        <div class="cat" id="cardCat"></div>
-        <div class="emoji" id="cardEmoji"></div>
+        <div class="card-top"><span class="cat" id="cardCat"></span></div>
         <div class="who" id="cardWho"></div>
         <div class="text" id="cardText"></div>
         <div class="hint">swipe ← or →</div>
       </div>
     </div>
-    <div class="choices">
-      <button class="choice" id="optL"></button>
-      <button class="choice" id="optR"></button>
-    </div>
-    <div class="gamebar">
-      <button class="mini" id="btnQuit">✖ Quit</button>
-      <button class="mini" id="btnMute">🔊</button>
+
+    <div class="stage">
+      <div class="patient" id="patient">
+        <div class="p-emoji" id="cardEmoji"></div>
+        <div class="react" id="react"><span class="r-badge" id="reactEmoji"></span><span class="r-pts" id="reactPts"></span></div>
+      </div>
+      <div class="r-say" id="reactSay"></div>
+      <div class="pip mini-pip" data-pip id="pipGame">
+        <div class="pip-top"></div><div class="pip-bot"></div>
+        <div class="eyes"><i><b></b></i><i><b></b></i></div>
+        <div class="mouth"></div>
+      </div>
     </div>
 
-    <!-- feedback sheet -->
+    <div class="counter">
+      <div class="choices">
+        <button class="choice" id="optL"></button>
+        <button class="choice" id="optR"></button>
+      </div>
+      <div class="gamebar">
+        <button class="mini" id="btnQuit">✖ Quit</button>
+        <button class="mini" id="btnMute">🔊</button>
+      </div>
+    </div>
+
     <div class="sheet" id="sheet">
       <div class="verdict" id="verdict"></div>
       <div class="quip" id="quip"></div>
@@ -77,28 +127,32 @@
 
   <!-- RESULT -->
   <section id="result" class="screen">
-    <div class="r-emoji" id="rEmoji">🏁</div>
-    <h2 id="rTitle">Shift over!</h2>
-    <div class="rank" id="rRank"></div>
-    <div class="grid" id="rGrid"></div>
-    <button class="big primary" id="btnShare">📤 Challenge your pharmacy mates</button>
-    <pre class="preview" id="rPreview"></pre>
-    <div class="row"><button class="big hot" id="btnAgain">🔁 Again</button><button class="big ghost" id="btnHome">🏠 Home</button></div>
-    <div class="nextdaily" id="rNext"></div>
-    <div class="rstats" id="rStats"></div>
-    <details class="recap" id="rRecap"></details>
+    <div class="paper">
+      <div class="r-emoji" id="rEmoji">🏁</div>
+      <h2 id="rTitle">Shift over!</h2>
+      <div class="rank" id="rRank"></div>
+      <div class="grid" id="rGrid"></div>
+      <button class="big primary" id="btnShare"><span class="ico">📤</span><span class="lbl">Challenge your pharmacy mates</span></button>
+      <pre class="preview" id="rPreview"></pre>
+      <div class="row"><button class="big hot" id="btnAgain">🔁 Again</button><button class="big soft" id="btnHome">🏠 Home</button></div>
+      <div class="nextdaily" id="rNext"></div>
+      <div class="rstats" id="rStats"></div>
+      <details class="recap" id="rRecap"></details>
+    </div>
   </section>
 
   <!-- STATS -->
   <section id="stats" class="screen">
-    <h2>📊 My stats</h2>
-    <div id="statsBody"></div>
-    <button class="big ghost" id="btnStatsBack">🏠 Back</button>
+    <div class="paper">
+      <h2>📊 My stats</h2>
+      <div id="statsBody"></div>
+      <button class="big soft" id="btnStatsBack">🏠 Back</button>
+    </div>
   </section>
-
-  <div class="flash" id="flash"></div>
-  <canvas id="confetti"></canvas>
 </div>
+
+<div class="flash" id="flash"></div>
+<canvas id="confetti"></canvas>
 <script src="cards.js"></script>
 <script src="game.js"></script>
 </body>

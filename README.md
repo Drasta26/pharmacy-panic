@@ -1,6 +1,6 @@
-# 💊 Pharmacy Panic: Survive the Shift
+# 💊 Script Happens: the pharmacy game
 
-A fast, funny swipe game for pharmacy students, foundation (pre-reg) trainees, and newly qualified and mid-level pharmacists.
+A warm, funny swipe game set in a cosy illustrated pharmacy (with parallax shelves and Pip the pill mascot) for pharmacy students, foundation (pre-reg) trainees, and newly qualified and mid-level pharmacists.
 
 Each card is a patient or a prescription. Swipe left or right (or tap, or use ← →) to make the call. Get it right to save the patient and build combos. Get it wrong and you get roasted, earn a ⚖️ strike, and learn a 💡 pearl.
 
