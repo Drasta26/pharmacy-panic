@@ -136,7 +136,7 @@ function nextCard() {
   if (S.i > 0 && Math.random() < 0.45) { ch.textContent = S.chaos.length ? S.chaos.pop() : pick(CHAOS); ch.classList.add("show"); }
   else ch.classList.remove("show");
   S.locked = false;
-  if (!save.played && S.i === 0) setTimeout(() => toast("👆 Swipe the card, or tap an answer"), 350);
+  document.querySelector(".hint").textContent = !save.played && S.i < 2 ? "👆 swipe me ← or →, or tap an answer below" : "swipe ← or →";
   S.tMax = S.tLeft = timeLimit();
   if (S.tMax) startTimer(); else { clearInterval(S.timer); $("timerBar").style.width = "100%"; $("timerNum").textContent = "∞"; }
   renderHud();
