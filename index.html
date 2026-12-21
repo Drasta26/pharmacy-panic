@@ -87,11 +87,16 @@
         <div class="card-top"><span class="cat" id="cardCat"></span></div>
         <div class="who" id="cardWho"></div>
         <div class="text" id="cardText"></div>
+        <div class="choices">
+          <button class="choice" id="optL"></button>
+          <button class="choice" id="optR"></button>
+        </div>
         <div class="hint">swipe ← or →</div>
       </div>
     </div>
 
     <div class="stage">
+      <div class="ix" id="ix"><div class="ix-pack" id="ixA"></div><div class="ix-pack" id="ixB"></div><div class="ix-spark">⚡</div><div class="ix-boom">💥</div><div class="ix-wall"></div><div class="ix-msg" id="ixMsg"></div></div>
       <div class="patient" id="patient">
         <div class="p-emoji" id="cardEmoji"></div>
         <div class="react" id="react"><span class="r-badge" id="reactEmoji"></span><span class="r-pts" id="reactPts"></span></div>
@@ -105,10 +110,6 @@
     </div>
 
     <div class="counter">
-      <div class="choices">
-        <button class="choice" id="optL"></button>
-        <button class="choice" id="optR"></button>
-      </div>
       <div class="gamebar">
         <button class="mini" id="btnQuit">✖ Quit</button>
         <button class="mini" id="btnMute">🔊</button>
@@ -152,8 +153,10 @@
 </div>
 
 <div class="flash" id="flash"></div>
+<div class="nooo" id="nooo"><span>N</span><span>O</span><span>O</span><span>O</span><span>O</span><span>O</span><span>!</span><small>serious interaction</small></div>
 <canvas id="confetti"></canvas>
 <script src="cards.js"></script>
+<script src="scene.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

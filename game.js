@@ -132,6 +132,8 @@ function nextCard() {
   $("react").classList.remove("show");
   $("reactSay").classList.remove("show");
   const pe = $("cardEmoji"); pe.className = "p-emoji"; void pe.offsetWidth; pe.classList.add("walk");
+  window.FX && FX.pairStart(c);
+  if (c.pair) $("cardCat").textContent = c.pair[2] ? "⚠️ Interaction?" : "🤔 Interaction?";
   setPip("");
   $("qPeople").textContent = "🧍"; S.crowd = 1; card.style.transform = ""; card.style.opacity = "";
   void card.offsetWidth; card.classList.add("enter");
@@ -142,7 +144,7 @@ function nextCard() {
   S.locked = false;
   document.querySelector(".hint").textContent = !save.played && S.i < 2 ? "👆 swipe me ← or →, or tap an answer below" : "swipe ← or →";
   S.tMax = S.tLeft = timeLimit();
-  if (S.tMax) startTimer(); else { clearInterval(S.timer); $("timerBar").style.width = "100%"; $("timerNum").textContent = "∞"; }
+  if (S.tMax) startTimer(); else { window.FX && FX.pairProgress(0.5); clearInterval(S.timer); $("timerBar").style.width = "100%"; $("timerNum").textContent = "∞"; }
   renderHud();
 }
 
@@ -158,6 +160,7 @@ function startTimer() {
     bar.style.backgroundPosition = ((1 - pct) * 100) + "% 0";
     const sec = Math.ceil(S.tLeft);
     $("timerNum").textContent = sec + "s";
+    window.FX && FX.pairProgress(1 - pct);
     const crowd = 1 + Math.floor((1 - pct) * 7);
     if (crowd !== S.crowd) { S.crowd = crowd; $("qPeople").textContent = QUEUE.slice(0, crowd).join(""); }
     if (sec <= 3 && sec < lastSec) sfx.tick();
@@ -208,6 +211,7 @@ function choose(side) {
   const rs = $("reactSay"); rs.classList.remove("show"); void rs.offsetWidth; rs.classList.add("show");
   const pe = $("cardEmoji"); pe.className = "p-emoji"; void pe.offsetWidth; pe.classList.add(right ? "happy" : "cross");
   setPip(right ? "jump" : "sad");
+  if (window.FX && c.pair) { FX.pairResolve(right); if (!right && c.pair[2]) setTimeout(() => setPip("scream"), 260); }
   $("reactEmoji").textContent = right ? pick(["😍", "🥳", "🙌", "😎", "💚"]) : side ? pick(["💀", "😵", "🚑", "🤦", "😱"]) : "🐌";
   $("reactPts").textContent = right ? `+${gained}` : S.mode === "rush" ? "-⚖️" : "";
   const rc = $("react"); rc.classList.remove("show"); void rc.offsetWidth; rc.classList.add("show");
@@ -227,12 +231,13 @@ function choose(side) {
   const last = S.mode !== "rush" && S.i >= S.deck.length;
   if (S.mode === "rush" && S.lives === 1 && !right) setTimeout(() => toast("⚠️ Last strike! The GPhC is watching"), 300);
   $("btnNext").textContent = over ? "😵 See my results" : last ? "🏁 Finish shift" : "Next patient ▶";
-  setTimeout(() => $("sheet").classList.add("show"), 650);
+  setTimeout(() => $("sheet").classList.add("show"), c.pair && !right ? 1500 : 650);
 }
 
 function next() {
   if (!S || !$("sheet").classList.contains("show")) return;
   $("sheet").classList.remove("show");
+  window.FX && FX.pairClear();
   if (S.mode === "rush" && S.lives <= 0) return end();
   if (S.mode === "rush" && S.right && S.right % 10 === 0 && S.right !== S.cleared) { S.cleared = S.right; toast("📈 Promotion! Shift gets faster"); }
   setTimeout(nextCard, 150);
@@ -254,7 +259,7 @@ const JOKES = [
   "Tap me again and I'll report it on Yellow Card 🟨"
 ];
 const POKES = ["'Oi! Personal space!' 😤", "'Is it ready yet?' ⏰", "'I only want a bag' 🛍️", "'Do you do ear piercing?' 👂", "'My doctor said you'd know' 🤷"];
-function setPip(cls) { document.querySelectorAll("[data-pip]").forEach(p => { p.classList.remove("sad", "jump", "wow"); if (cls) { void p.offsetWidth; p.classList.add(cls); } }); }
+function setPip(cls) { document.querySelectorAll("[data-pip]").forEach(p => { p.classList.remove("sad", "jump", "wow", "scream"); if (cls) { void p.offsetWidth; p.classList.add(cls); } }); }
 function checkRankUp() {
   if (S.mode !== "rush") return;
   const r = rankFor(RUSH_RANKS, S.score);
@@ -369,7 +374,7 @@ function renderHome() {
     const p = Math.min(1, Math.abs(dx) / thr());
     $("stampL").style.opacity = dx < 0 ? p : 0; $("stampR").style.opacity = dx > 0 ? p : 0;
   };
-  card.addEventListener("pointerdown", e => { if (S && !S.locked) { x0 = e.clientX; y0 = e.clientY; dx = 0; card.setPointerCapture(e.pointerId); card.classList.remove("enter"); } });
+  card.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; if (S && !S.locked) { x0 = e.clientX; y0 = e.clientY; dx = 0; card.setPointerCapture(e.pointerId); card.classList.remove("enter"); } });
   card.addEventListener("pointermove", e => {
     if (x0 === null) return; dx = e.clientX - x0;
     card.style.transform = `translateX(${dx}px) rotate(${dx / 14}deg)`; setStamps();
@@ -430,18 +435,6 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && S &
 
 // ---------- scene: shelves, parallax, Pip ----------
 (function scene() {
-  const cols = ["#ff7a6b", "#21a091", "#ffc94d", "#5b9bff", "#bb7bff", "#ff9a7d", "#38c88a", "#ffffff"];
-  const caps = ["#ffffff", "#3d2b25", "#ff7a6b", "#21a091"];
-  let html = "";
-  for (let s = 0; s < 3; s++) {
-    html += `<div class="shelf">`;
-    for (let i = 0; i < 9; i++) {
-      const box = Math.random() < 0.35, w = box ? 26 + Math.random() * 16 : 16 + Math.random() * 12, h = box ? 24 + Math.random() * 18 : 28 + Math.random() * 26;
-      html += `<div class="btl${box ? " box" : ""}" style="--w:${w | 0}px;--h:${h | 0}px;--c:${pick(cols)};--cap:${pick(caps)}"></div>`;
-    }
-    html += `</div>`;
-  }
-  $("shelves").innerHTML = html;
   const root = document.documentElement;
   let raf = 0, tx = 0, ty = 0;
   const apply = () => { raf = 0; root.style.setProperty("--px", tx.toFixed(3)); root.style.setProperty("--py", ty.toFixed(3)); };
@@ -461,6 +454,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && S &
   $("patient").onclick = () => { if (!S || S.locked) return; const rs = $("reactSay"); rs.textContent = pick(POKES); rs.classList.remove("show"); void rs.offsetWidth; rs.classList.add("show"); const pe = $("cardEmoji"); pe.className = "p-emoji"; void pe.offsetWidth; pe.classList.add("cross"); };
 })();
 
+window.__muted = () => save.mute;
 window.__game = { start, choose, next, get state() { return S; } }; // test hook
 renderHome();
 })();
