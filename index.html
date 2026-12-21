@@ -19,9 +19,12 @@
     <div class="logo">💊</div>
     <h1>Pharmacy <span>Panic</span></h1>
     <p class="tag">Swipe to save patients. Dodge the GPhC.<br>Survive the shift.</p>
+    <div id="challenge" class="challenge"></div>
     <div id="streakBox" class="streak"></div>
     <button class="big primary" id="btnDaily">📅 Daily Shift <small id="dailyLabel"></small></button>
     <button class="big hot" id="btnRush">🔥 Rush Hour <small>endless, 3 strikes</small></button>
+    <button class="big ghost" id="btnPractice">📚 Practice <small>no timer, pick a topic</small></button>
+    <div class="topics" id="topics"></div>
     <button class="big ghost" id="btnStats">📊 My stats</button>
     <div class="how">
       <b>How to play:</b> each card is a patient or prescription. <b>Swipe</b> (or tap a button, or use ← →) to pick. Be right, be fast, build combos. Wrong answers earn ⚖️ strikes.
@@ -36,9 +39,10 @@
       <div class="lives" id="lives"></div>
       <div class="score"><span id="score">0</span><em id="combo"></em></div>
     </div>
-    <div class="timer"><div id="timerBar"></div></div>
+    <div class="timer"><div id="timerBar"></div><span id="timerNum"></span></div>
     <div class="chaos" id="chaos"></div>
     <div class="deck" id="deck">
+      <div class="react" id="react"><div class="r-big" id="reactEmoji"></div><div class="r-pts" id="reactPts"></div></div>
       <div class="card" id="card">
         <div class="stamp left" id="stampL"></div>
         <div class="stamp right" id="stampR"></div>
@@ -62,6 +66,7 @@
     <div class="sheet" id="sheet">
       <div class="verdict" id="verdict"></div>
       <div class="quip" id="quip"></div>
+      <div class="qrecap" id="qrecap"></div>
       <div class="pearl"><b>💡 Pearl</b><p id="pearl"></p></div>
       <button class="big primary" id="btnNext">Next patient ▶</button>
     </div>
@@ -74,8 +79,9 @@
     <h2 id="rTitle">Shift over!</h2>
     <div class="rank" id="rRank"></div>
     <div class="grid" id="rGrid"></div>
+    <button class="big primary" id="btnShare">📤 Challenge your pharmacy mates</button>
+    <div class="nextdaily" id="rNext"></div>
     <div class="rstats" id="rStats"></div>
-    <button class="big primary" id="btnShare">📤 Share my score</button>
     <button class="big hot" id="btnAgain">🔁 Play again</button>
     <button class="big ghost" id="btnHome">🏠 Home</button>
     <div class="recap" id="rRecap"></div>
@@ -88,6 +94,7 @@
     <button class="big ghost" id="btnStatsBack">🏠 Back</button>
   </section>
 
+  <div class="flash" id="flash"></div>
   <canvas id="confetti"></canvas>
 </div>
 <script src="cards.js"></script>

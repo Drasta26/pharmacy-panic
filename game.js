@@ -59,6 +59,13 @@ const rankFor = (table, v) => { let r = table[0]; for (const t of table) if (v >
 
 // ---------- state ----------
 let S = null;
+let S_topic = "all";
+const TOPICS = [...new Set(CARDS.map(c => c.cat))];
+function weakest() {
+  const cats = Object.entries(save.cat).filter(([, v]) => v.total >= 3);
+  if (!cats.length) return null;
+  return cats.sort((a, b) => a[1].right / a[1].total - b[1].right / b[1].total)[0][0];
+}
 
 function buildDeck(mode) {
   if (mode === "daily") {
@@ -66,6 +73,11 @@ function buildDeck(mode) {
     const by = l => shuffle(CARDS.filter(c => c.lvl === l), r);
     const deck = [...by(1).slice(0, 4), ...by(2).slice(0, 4), ...by(3).slice(0, 2)];
     return deck.map(c => ({ c, flip: r() < 0.5 }));
+  }
+  if (mode === "practice") {
+    let pool = S_topic === "weak" ? CARDS.filter(c => c.cat === weakest()) : S_topic === "all" ? CARDS : CARDS.filter(c => c.cat === S_topic);
+    if (!pool.length) pool = CARDS;
+    return shuffle(pool).slice(0, 10).map(c => ({ c, flip: Math.random() < 0.5 }));
   }
   // rush: easy first, then mix everything, endless reshuffle
   const easy = shuffle(CARDS.filter(c => c.lvl === 1)).slice(0, 5);
@@ -83,6 +95,7 @@ function start(mode) {
 }
 
 function timeLimit() {
+  if (S.mode === "practice") return 0;
   if (S.mode === "daily") return 20;
   return Math.max(8, 16 - Math.floor(S.answered / 5)); // speeds up as the shift gets busier
 }
@@ -91,7 +104,9 @@ function renderHud() {
   const h = Math.floor(S.minutes / 60), m = S.minutes % 60;
   const ampm = h >= 12 ? "PM" : "AM", h12 = ((h + 11) % 12) + 1;
   $("clock").textContent = `🕘 ${h12}:${String(m).padStart(2, "0")} ${ampm}`;
-  $("lives").textContent = S.mode === "daily" ? `${S.i}/${DAILY_LEN}` : "⚖️".repeat(S.lives) + "▫️".repeat(3 - S.lives);
+  const len = S.mode === "daily" ? DAILY_LEN : 10;
+  $("lives").innerHTML = S.mode === "rush" ? "⚖️".repeat(S.lives) + "▫️".repeat(3 - S.lives)
+    : `<span class="dots">${S.grid.join("")}${"⬜".repeat(Math.max(0, len - S.grid.length))}</span>`;
   $("score").textContent = S.score.toLocaleString();
   const mult = multiplier();
   $("combo").textContent = S.streak >= 3 ? `🔥 x${mult} combo ${S.streak}` : "";
@@ -100,7 +115,7 @@ function renderHud() {
 const multiplier = () => Math.min(5, 1 + Math.floor(S.streak / 3));
 
 function nextCard() {
-  if (S.mode === "daily" && S.i >= DAILY_LEN) return end();
+  if (S.mode !== "rush" && S.i >= S.deck.length) return end();
   if (S.mode === "rush" && S.i >= S.deck.length) { S.deck = S.deck.concat(buildDeck("rush")); }
   const { c, flip } = S.deck[S.i];
   S.cur = { c, flip, left: flip ? c.no : c.ok, right: flip ? c.ok : c.no, correctSide: flip ? "R" : "L" };
@@ -111,7 +126,8 @@ function nextCard() {
   $("optL").textContent = S.cur.left; $("optR").textContent = S.cur.right;
   $("stampL").textContent = S.cur.left; $("stampR").textContent = S.cur.right;
   const card = $("card");
-  card.className = "card"; card.style.transform = ""; card.style.opacity = "";
+  card.className = "card" + (S.mode === "rush" && S.lives === 1 ? " lastlife" : "");
+  $("react").classList.remove("show"); card.style.transform = ""; card.style.opacity = "";
   void card.offsetWidth; card.classList.add("enter");
   // queue chaos every few cards for flavour
   const ch = $("chaos");
@@ -119,7 +135,7 @@ function nextCard() {
   else ch.classList.remove("show");
   S.locked = false;
   S.tMax = S.tLeft = timeLimit();
-  startTimer();
+  if (S.tMax) startTimer(); else { clearInterval(S.timer); $("timerBar").style.width = "100%"; $("timerNum").textContent = "∞"; }
   renderHud();
 }
 
@@ -134,6 +150,7 @@ function startTimer() {
     bar.style.width = (pct * 100) + "%";
     bar.style.backgroundPosition = ((1 - pct) * 100) + "% 0";
     const sec = Math.ceil(S.tLeft);
+    $("timerNum").textContent = sec + "s";
     if (sec <= 3 && sec < lastSec) sfx.tick();
     lastSec = sec;
     if (left <= 0) { clearInterval(S.timer); choose(null); }
@@ -160,7 +177,7 @@ function choose(side) {
   if (right) {
     S.streak++; S.right++; cs.right++;
     S.bestStreak = Math.max(S.bestStreak, S.streak);
-    gained = Math.round((100 + 50 * (S.tLeft / S.tMax)) * multiplier());
+    gained = Math.round((100 + (S.tMax ? 50 * (S.tLeft / S.tMax) : 0)) * multiplier());
     S.score += gained;
     S.grid.push("🟩");
     sfx.good(Math.min(S.streak, 10)); buzz(20);
@@ -173,6 +190,10 @@ function choose(side) {
     sfx.bad(); buzz([60, 40, 60]);
     $("deck").classList.remove("shake"); void $("deck").offsetWidth; $("deck").classList.add("shake");
   }
+  flash(right ? "good" : "bad");
+  $("reactEmoji").textContent = right ? pick(["😍", "🥳", "🙌", "😎", "💚"]) : side ? pick(["💀", "😵", "🚑", "🤦", "😱"]) : "🐌";
+  $("reactPts").textContent = right ? `+${gained}` : S.mode === "rush" ? "-⚖️" : "";
+  const rc = $("react"); rc.classList.remove("show"); void rc.offsetWidth; rc.classList.add("show");
   persist();
   renderHud();
 
@@ -180,10 +201,12 @@ function choose(side) {
   const v = $("verdict");
   v.className = "verdict " + (right ? "good" : "bad");
   v.textContent = right ? `✅ Correct! +${gained}` : side ? "❌ Not quite" : "⏰ Too slow!";
-  $("quip").textContent = right ? pick(PRAISE) : (side ? pick(ROAST) : "The queue ate you alive 🐌") + `  ·  Answer: ${c.ok}`;
+  $("quip").textContent = right ? pick(PRAISE) : side ? (c.roast && Math.random() < 0.7 ? c.roast : pick(ROAST)) : "The queue ate you alive 🐌";
+  $("qrecap").innerHTML = `${esc(c.text)}<br><b>✔ ${esc(c.ok)}</b>`;
   $("pearl").textContent = c.pearl;
   const over = S.mode === "rush" && S.lives <= 0;
-  const last = S.mode === "daily" && S.i >= DAILY_LEN;
+  const last = S.mode !== "rush" && S.i >= S.deck.length;
+  if (S.mode === "rush" && S.lives === 1 && !right) setTimeout(() => toast("⚠️ Last strike! The GPhC is watching"), 300);
   $("btnNext").textContent = over ? "😵 See my results" : last ? "🏁 Finish shift" : "Next patient ▶";
   setTimeout(() => $("sheet").classList.add("show"), 220);
 }
@@ -210,41 +233,50 @@ function end() {
     if (!save.daily[n]) {
       save.daily[n] = { grid: S.grid.join(""), score: S.score, right: S.right, combo: S.bestStreak };
     }
+  } else if (S.mode === "practice") {
+    rank = rankFor(DAILY_RANKS, S.right);
   } else {
     rank = rankFor(RUSH_RANKS, S.score);
-    if (S.score > save.best) { save.best = S.score; newBest = S.score > 0; }
+    if (S.score > save.best) { save.best = S.score; newBest = S.right >= 5; }
   }
   persist();
   show("result");
   $("rEmoji").textContent = rank[2];
-  $("rTitle").textContent = daily ? `Daily Shift #${todayNo()} done!` : newBest ? "🎉 New personal best!" : "You've been struck off! 😵";
+  const beat = challengeScore();
+  $("rTitle").textContent = daily ? `Daily Shift #${todayNo()} done!` : S.mode === "practice" ? "Practice complete 📚"
+    : beat && S.score > beat ? `😤 You beat your mate's ${beat.toLocaleString()}!` : newBest ? "🎉 New personal best!" : "You've been struck off! 😵";
+  $("rNext").textContent = daily ? `Next Daily Shift in ${untilTomorrow()} ⏳` : S.mode === "rush" && save.best > S.score ? `${(save.best - S.score).toLocaleString()} points off your best. One more go? 👀` : "";
+  $("btnShare").style.display = S.mode === "practice" ? "none" : "";
   $("rRank").textContent = `${rank[1]}`;
-  $("rGrid").textContent = S.grid.join("");
+  $("rGrid").textContent = S.grid.slice(-20).join("");
   const acc = S.answered ? Math.round(100 * S.right / S.answered) : 0;
   $("rStats").innerHTML =
     `<div><b>${S.score.toLocaleString()}</b>score</div>` +
     `<div><b>${S.right}/${S.answered}</b>patients saved</div>` +
     `<div><b>${acc}%</b>accuracy</div>` +
     `<div><b>🔥 ${S.bestStreak}</b>best combo</div>` +
-    (daily ? "" : `<div><b>${save.best.toLocaleString()}</b>personal best</div><div><b>${nextRankText()}</b>next rank</div>`);
+    (S.mode === "rush" ? `<div><b>${save.best.toLocaleString()}</b>personal best</div><div><b>${nextRankText()}</b>next rank</div>` : "");
   const seen = new Set();
   const wrong = S.wrong.filter(c => !seen.has(c.id) && seen.add(c.id));
   $("rRecap").innerHTML = wrong.length
     ? `<h3>📚 Learn from today's near-misses</h3>` + wrong.map(c =>
         `<div class="item"><b>${esc(c.who)}:</b> ${esc(c.text)}<br><span class="a">✔ ${esc(c.ok)}</span><br>${esc(c.pearl)}</div>`).join("")
     : `<h3>🏆 Zero mistakes. Your patients are very lucky.</h3>`;
-  if ((daily && S.right >= 8) || newBest || rank === RUSH_RANKS[RUSH_RANKS.length - 1]) { confetti(); sfx.win(); }
+  if ((S.mode !== "rush" && S.right >= 8) || newBest || (beat && S.score > beat)) { confetti(); sfx.win(); }
 }
 const nextRankText = () => { const n = RUSH_RANKS.find(r => r[0] > save.best); return n ? `${n[2]} ${n[0].toLocaleString()}` : "👑 maxed"; };
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 
+function untilTomorrow() { const d = new Date(), t = new Date(d); t.setHours(24, 0, 0, 0); const m = Math.round((t - d) / 60000); return `${Math.floor(m / 60)}h ${m % 60}m`; }
+function challengeScore() { const v = parseInt(new URLSearchParams(location.search).get("beat"), 10); return v > 0 && v < 1e7 ? v : 0; }
 function shareText() {
-  const url = location.href.split("#")[0].split("?")[0];
+  const base = location.href.split("#")[0].split("?")[0];
+  const url = S.mode === "rush" ? `${base}?beat=${S.score}` : base;
   if (S.mode === "daily") {
     return `💊 Pharmacy Panic, Daily Shift #${todayNo()}\n${S.grid.join("")} ${S.right}/${DAILY_LEN}\n${rankFor(DAILY_RANKS, S.right)[2]} ${rankFor(DAILY_RANKS, S.right)[1]} · 🔥${S.bestStreak}\nCan you survive the shift? ${url}`;
   }
   const r = rankFor(RUSH_RANKS, S.score);
-  return `💊 Pharmacy Panic, Rush Hour\n${r[2]} ${r[1]}: ${S.score.toLocaleString()} pts, ${S.right} patients saved, 🔥${S.bestStreak} combo\nBet you can't beat me 👀 ${url}`;
+  return `💊 Pharmacy Panic, Rush Hour\n${S.grid.slice(-20).join("")}\nI'm a ${r[1]} ${r[2]}: ${S.score.toLocaleString()} pts, ${S.right} patients saved, 🔥${S.bestStreak} combo\nBet you can't beat me 👀 ${url}`;
 }
 async function share() {
   const text = shareText();
@@ -273,6 +305,11 @@ function streakDays() { let n = todayNo(), s = 0; if (!save.daily[n]) n--; while
 function renderHome() {
   const n = todayNo(), d = save.daily[n];
   $("dailyLabel").textContent = d ? `#${n} done: ${d.right}/${DAILY_LEN} ✓ (replay for practice)` : `#${n} · 10 patients, same for everyone`;
+  const beat = challengeScore();
+  $("challenge").textContent = beat ? `⚔️ A mate scored ${beat.toLocaleString()} in Rush Hour. Can you beat them?` : "";
+  $("challenge").classList.toggle("show", !!beat);
+  if (!d) $("dailyLabel").textContent += "";
+  else $("dailyLabel").textContent = `#${n} done: ${d.right}/${DAILY_LEN} ✓ · next in ${untilTomorrow()}`;
   const st = streakDays();
   $("streakBox").textContent = st ? `🔥 ${st}-day streak${save.best ? ` · 🏆 Best ${save.best.toLocaleString()}` : ""}` : save.best ? `🏆 Best ${save.best.toLocaleString()}` : "";
   show("home");
@@ -304,7 +341,7 @@ function renderHome() {
 function confetti() {
   const cv = $("confetti"), ctx = cv.getContext("2d");
   cv.width = innerWidth; cv.height = innerHeight;
-  const bits = Array.from({ length: 140 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.5, vx: (Math.random() - 0.5) * 4, vy: 2 + Math.random() * 4, r: Math.random() * 6, e: pick(["💊", "🎉", "⭐", "🟩", "🧪"]), s: 14 + Math.random() * 12 }));
+  const bits = Array.from({ length: 70 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.5, vx: (Math.random() - 0.5) * 4, vy: 2 + Math.random() * 4, r: Math.random() * 6, e: pick(["💊", "🎉", "⭐", "🟩", "🧪"]), s: 14 + Math.random() * 12 }));
   let f = 0;
   (function draw() {
     ctx.clearRect(0, 0, cv.width, cv.height);
@@ -316,6 +353,14 @@ function confetti() {
 // ---------- wiring ----------
 $("btnDaily").onclick = () => start("daily");
 $("btnRush").onclick = () => start("rush");
+$("btnPractice").onclick = () => {
+  const w = weakest();
+  $("topics").innerHTML = (w ? `<button class="chip weak" data-t="weak">🎯 My weak spot: ${esc(w)}</button>` : "") +
+    `<button class="chip" data-t="all">🎲 Everything</button>` + TOPICS.map(t => `<button class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  $("topics").classList.toggle("show");
+};
+$("topics").onclick = e => { const t = e.target.closest(".chip"); if (!t) return; S_topic = t.dataset.t; $("topics").classList.remove("show"); start("practice"); };
+function flash(kind) { const f = $("flash"); f.className = "flash"; void f.offsetWidth; f.className = "flash " + kind; }
 $("btnStats").onclick = () => { renderStats(); show("stats"); };
 $("btnStatsBack").onclick = renderHome;
 $("optL").onclick = () => choose("L");
