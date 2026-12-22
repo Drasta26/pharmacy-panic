@@ -13,7 +13,7 @@ Each card is a patient or a prescription. Swipe left or right (or tap, or use â†
 - **ðŸ“Š Stats:** accuracy by topic, cards discovered, weakest topic.
 
 ## Content
-There are 118 cards on UK practice:
+There are 130 cards on UK practice:
 - interactions
 - red flags
 - OTC and responding to symptoms

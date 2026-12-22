@@ -58,7 +58,8 @@
       </div>
     </div>
 
-    <p class="how1"><b>How to play:</b> swipe or tap to answer each patient. Be quick, build 🔥 combos, learn a 💡 pearl every card.</p>
+    <button class="career" id="career" aria-label="My career level"></button>
+    <p class="how1" id="howTo"><b>How to play:</b> swipe or tap to answer each patient. Be quick, build 🔥 combos, learn a 💡 pearl every card.</p>
     <div class="ixstrip" aria-label="Dangerous drug pairs"></div>
     <p class="disclaimer">For education and fun. UK practice. Always check the current BNF, SmPC and local guidance.</p>
     <div class="phoneshelf" id="homeShelf" aria-hidden="true"></div>
@@ -133,12 +134,12 @@
       <h2 id="rTitle">Shift over!</h2>
       <div class="rank" id="rRank"></div>
       <div class="grid" id="rGrid"></div>
+      <div class="rstats four" id="rStats"></div>
+      <div class="career" id="rCareer"></div>
       <button class="big primary" id="btnShare"><span class="ico">📤</span><span class="lbl">Challenge your pharmacy mates</span></button>
-      <pre class="preview" id="rPreview"></pre>
       <button class="big soft" id="btnPost" style="justify-content:center">🏆 Post to leaderboard (optional)</button>
       <div class="row"><button class="big hot" id="btnAgain">🔁 Again</button><button class="big soft" id="btnHome">🏠 Home</button></div>
       <div class="nextdaily" id="rNext"></div>
-      <div class="rstats" id="rStats"></div>
       <details class="recap" id="rRecap"></details>
     </div>
   </section>
@@ -159,7 +160,7 @@
     <div class="paper">
       <h2>📊 My stats</h2>
       <div id="statsBody"></div>
-      <button class="big soft" id="btnStatsBack">🏠 Back</button>
+      <button class="big soft" id="btnStatsBack" style="justify-content:center">🏠 Home</button>
     </div>
   </section>
 </div>
@@ -177,6 +178,16 @@
 </div>
 <div class="flash" id="flash"></div>
 <div class="nooo" id="nooo"><span>N</span><span>O</span><span>O</span><span>O</span><span>O</span><span>O</span><span>!</span><small>serious interaction</small></div>
+<div class="levelup" id="levelUp" role="dialog" aria-modal="true" aria-labelledby="luName">
+  <div class="lu-card">
+    <div class="lu-rays"></div>
+    <div class="lu-icon" id="luIcon"></div>
+    <div class="lu-kick">Level up!</div>
+    <div class="lu-level" id="luLevel"></div>
+    <h2 id="luName"></h2>
+    <button class="big primary" id="luGo" style="justify-content:center">Nice one ▶</button>
+  </div>
+</div>
 <canvas id="confetti"></canvas>
 <script src="cards.js"></script>
 <script src="config.js"></script>

@@ -51,11 +51,13 @@ const fit = (txt, maxW, fs) => Math.min(fs, (maxW / Math.max(1, String(txt).leng
 function carton({ w = 46, h = 60, d = 9, pack = pick(PACKS), big = false, nameOnly = false, style } = {}) {
   const [name, str, form, count, legal, color] = pack;
   const W = w + d, H = h + d, id = "c" + (++uid);
-  style = style ?? (hash(name) % 3);
+  style = style ?? (hash(name) % 5);
   const fs = fit(name, w * 0.84, big ? 10 : Math.max(4.4, w / 9));
   let art;
   if (style === 0) art = `<path d="M0 ${d + h * .6} C ${w * .35} ${d + h * .53}, ${w * .7} ${d + h * .67}, ${w} ${d + h * .58} V ${d + h} H0Z" fill="${color}"/>`;
   else if (style === 1) art = `<rect x="0" y="${d}" width="${w * .09}" height="${h}" fill="${color}"/><rect x="0" y="${d + h * .74}" width="${w}" height="${h * .26}" fill="${color}" opacity=".9"/>`;
+  else if (style === 3) art = `<rect x="0" y="${d + h * .8}" width="${w}" height="${h * .2}" fill="${color}"/><circle cx="${w * .8}" cy="${d + h * .6}" r="${w * .16}" fill="${color}" opacity=".22"/><circle cx="${w * .68}" cy="${d + h * .67}" r="${w * .1}" fill="${color}" opacity=".45"/>`;
+  else if (style === 4) art = `<polygon points="0,${d + h} 0,${d + h * .82} ${w},${d + h * .6} ${w},${d + h}" fill="${color}"/><polygon points="0,${d + h * .8} ${w},${d + h * .58} ${w},${d + h * .55} 0,${d + h * .77}" fill="${color}" opacity=".4"/>`;
   else art = `<rect x="0" y="${d + h * .66}" width="${w}" height="${h * .34}" fill="${color}"/><rect x="0" y="${d + h * .62}" width="${w}" height="${h * .025}" fill="${color}" opacity=".5"/>`;
   const tx = style === 1 ? w * .15 : w * .08, ty = d + h * .2;
   const sub = nameOnly ? "" : `
@@ -109,16 +111,33 @@ function tub() {
 
 // Dispensary shelving towers: tight alphabetical runs of real packs
 const SORTED = PACKS.slice().sort((a, b) => a[0].localeCompare(b[0]));
+// Short packs often lie flat in a pile, end flap facing out
+function pile(pack) {
+  const name = pack[0], color = pack[5], w = rint(38, 48), n = rint(2, 4), t = 11, d = 6;
+  let g = "";
+  for (let i = 0; i < n; i++) {
+    const x = rint(0, 4), y = d + (n - 1 - i) * t, fs = fit(name, w * .78, 5.4);
+    g += `<g transform="translate(${x} ${y})"><polygon points="0,0 ${d},${-d} ${w + d},${-d} ${w},0" fill="#f4f5f6"/><polygon points="${w},0 ${w + d},${-d} ${w + d},${t - d} ${w},${t}" fill="#cfd4d9"/>
+      <rect width="${w}" height="${t}" fill="#fcfcfb"/><rect width="${w * .1}" height="${t}" fill="${color}"/><rect y="${t - 2}" width="${w}" height="2" fill="${color}" opacity=".85"/>
+      <text x="${w * .15}" y="${t * .58}" ${FONT} font-weight="700" font-size="${fs}" fill="#1d2430">${esc(name)}</text>
+      <rect width="${w}" height="${t}" fill="url(#gFront)"/><line x2="${w}" stroke="#9aa1a8" stroke-width=".5"/></g>`;
+  }
+  const W = w + d + 4, H = n * t + d;
+  return `<svg class="med" viewBox="0 0 ${W} ${H + 5}" width="${W}" height="${H + 5}"><ellipse cx="${W / 2}" cy="${H + 1}" rx="${W * .54}" ry="3" fill="url(#gShadow)"/>${g}</svg>`;
+}
+// Real shelves are never tidy: facings differ, packs sit at slightly different depths and angles
+const nudge = svg => `<span class="nudge" style="transform:translateY(${rint(-3, 1)}px) rotate(${(Math.random() * 2.4 - 1.2).toFixed(1)}deg);filter:brightness(${(.9 + Math.random() * .12).toFixed(2)})">${svg}</span>`;
 function shelfRow(start, drift) {
   let items = "";
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     const p = SORTED[(start + i) % SORTED.length];
-    const hv = hash(p[0]), n = 1 + (hv % 4), w = 30 + (hv % 14), h = 40 + ((hv >> 3) % 16);
-    for (let k = 0; k < n; k++) items += k === n - 1 && Math.random() < .3
+    const hv = hash(p[0]), n = rint(1, 3), w = 30 + (hv % 16), h = 38 + ((hv >>> 3) % 24);
+    if (Math.random() < .28) items += nudge(pile(p));
+    else for (let k = 0; k < n; k++) items += k === n - 1 && Math.random() < .35
       ? `<span class="turned">${carton({ w: Math.round(w * .55), h, d: 7, pack: p, nameOnly: true })}</span>`
-      : carton({ w, h, d: 7, pack: p });
-    if (Math.random() < .15) items += `<span class="gap"></span>`;
-    if (Math.random() < .25) items += Math.random() < .6 ? amber() : tub();
+      : nudge(carton({ w, h, d: 7, pack: p }));
+    if (Math.random() < .18) items += `<span class="gap"></span>`;
+    if (Math.random() < .28) items += nudge(Math.random() < .6 ? amber() : tub());
   }
   const slow = drift ? `style="animation-duration:${rint(220, 300)}s"` : "";
   return `<div class="shelf"><div class="track ${drift ? "drift" : ""}" ${slow}>${items}${drift ? items : ""}</div><div class="edge"></div></div>`;

@@ -508,3 +508,55 @@ button{touch-action:manipulation}
 /* topic list opens just above the Practice tile, never over it */
 .minirow{position:relative}
 .topics{left:0;right:0;bottom:calc(100% + 10px);margin:0}
+/* ---------- one look across every screen ---------- */
+.nudge{display:inline-block;transform-origin:50% 100%}
+.tower .shelf,.phoneshelf .shelf{background:linear-gradient(180deg,rgba(61,43,37,.13),rgba(61,43,37,.02) 45%,transparent)}
+.hud .chip-hud{background:linear-gradient(180deg,#fffdf8,#fff3e3);border:1px solid #fff}
+.card{background:linear-gradient(180deg,#fffefb,#fff9f0);box-shadow:0 0 0 1px #fff,0 6px 0 #f0d3b5,0 18px 34px rgba(61,43,37,.16)}
+.card::after{border-top-color:#fff9f0}
+.cat{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 rgba(15,110,99,.35)}
+.choice{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.35)}
+#optL{background:linear-gradient(180deg,rgba(255,255,255,.26),transparent 46%),linear-gradient(180deg,#4b8df5,#2360cc)}
+#optR{background:linear-gradient(180deg,rgba(255,255,255,.26),transparent 46%),linear-gradient(180deg,#a862ee,#7a33c4)}
+.big.primary,.big.hot{background-blend-mode:normal;border:1px solid rgba(255,255,255,.35)}
+.paper{background:linear-gradient(180deg,#fffdf8,#fff4e4);box-shadow:0 0 0 5px #c98b55,0 0 0 8px #e7b47c,0 10px 0 5px #a8703d,0 24px 40px rgba(61,43,37,.22),inset 0 0 0 2px #fff;width:calc(100% - 12px)}
+.paper h2,.lu-card h2{color:#0f6e63}
+.rstats div,.recap .item{background:linear-gradient(180deg,#fff6ea,#ffecd8);box-shadow:inset 0 0 0 1px #fff,0 2px 0 #f0d3b5;color:#5d483e}
+.rstats.four{grid-template-columns:repeat(4,1fr);gap:6px}
+.rstats.four div{padding:8px 2px;font-size:.72rem}
+.rstats.four b{font-size:1.02rem;white-space:nowrap}
+#rGrid{font-size:1.1rem;letter-spacing:1px}
+.nextdaily,#statsBody .tag,.quip,.qrecap{color:#5d483e}
+.qrecap b,.recap .item .a{color:#157a40}
+/* answer sheet: a clear coloured banner */
+.sheet{padding-top:0}
+.verdict{align-self:stretch;margin:0 -18px 10px;padding:12px 18px;text-align:center;color:#fff!important;position:relative}
+.verdict.good{background:linear-gradient(180deg,#27a862,#157a40)}
+.verdict.bad{background:linear-gradient(180deg,#dd5146,#b8322c)}
+.pearl{background:linear-gradient(180deg,#effcf9,#dcf6f0);box-shadow:inset 0 0 0 1px #fff,0 2px 0 #b9e5db}
+/* career */
+.career{width:100%;max-width:380px;display:flex;align-items:center;gap:10px;text-align:left;margin:6px 0;padding:8px 12px;border-radius:16px;background:linear-gradient(180deg,#fff8dc,#ffeab5);box-shadow:inset 0 0 0 1px #fff,0 3px 0 #e6c67d;font-family:var(--body);color:var(--ink)}
+.c-ico{font-size:1.7rem;flex:none}
+.c-main{flex:1}
+.c-top{display:flex;justify-content:space-between;gap:8px;font-size:.9rem}
+.c-top b{font:600 .95rem var(--head)}
+.c-top em{font-style:normal;font-weight:800;color:#157a40;white-space:nowrap}
+.c-track{height:9px;border-radius:9px;background:rgba(122,82,0,.18);overflow:hidden;margin:3px 0}
+.c-track div{height:100%;border-radius:9px;background:linear-gradient(90deg,#1fae9c,#27a862);transform-origin:0 50%;animation:grow 1s ease-out}
+@keyframes grow{from{transform:scaleX(0)}}
+.career small{font-weight:800;font-size:.74rem;color:#5a4200}
+.chip.expert{background:#efe3ff}
+.levelup{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:24px;background:rgba(61,43,37,.5)}
+.levelup.show{display:grid;animation:fadein .25s}
+#confetti{z-index:21}
+.lu-card{position:relative;overflow:hidden;width:100%;max-width:330px;padding:26px 22px 20px;border-radius:30px;text-align:center;background:linear-gradient(180deg,#fffdf8,#fff0cf);box-shadow:0 0 0 5px #c98b55,0 0 0 8px #e7b47c,0 30px 60px rgba(0,0,0,.35);animation:enter .45s cubic-bezier(.2,1.5,.4,1)}
+.lu-card>*{position:relative}
+.lu-card .lu-rays{position:absolute;left:50%;top:80px;width:600px;height:600px;margin:-300px;background:repeating-conic-gradient(rgba(255,201,77,.35) 0 12deg,transparent 12deg 24deg);-webkit-mask:radial-gradient(circle,#000,transparent 62%);mask:radial-gradient(circle,#000,transparent 62%);animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.lu-icon{font-size:5rem;line-height:1.1}
+.lu-kick{font:700 2rem var(--head);color:#c2382f}
+.lu-level{font-weight:800;color:#5a4200;margin-bottom:2px}
+.lu-card .big{margin-top:16px}
+.sheet{will-change:transform;clip-path:inset(-60px 0 0 0)}
+@media (max-width:370px){.dots{font-size:.66rem;letter-spacing:-1px}.hud .chip-hud{padding:6px 9px}}
+@media (max-height:600px){.ixstrip.insheet{display:none}}

@@ -16,6 +16,7 @@ save.played = save.played || 0;
 save.mute = !!save.mute;
 save.mistakes = save.mistakes || [];
 save.seen = save.seen || [];
+if (save.xp == null) save.xp = Object.values(save.cat).reduce((n, v) => n + v.right * 15, 0); // credit for shifts played before levels existed
 const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(save)); } catch {} };
 
 // ---------- helpers ----------
@@ -58,6 +59,14 @@ const DAILY_RANKS = [
   [0, "Please step away from the dispensary", "🫠"], [4, "Pre-reg Padawan", "🧑‍🎓"], [6, "Safe Pair of Hands", "🙌"],
   [8, "Locum Legend", "🦸"], [10, "Flawless Pharmacist", "👑"]
 ];
+// Career: permanent progress across every mode. Harder cards earn more XP.
+const CAREER = [
+  [0, "Fresher", "🐣"], [100, "Pharmacy Student", "🎒"], [300, "Trainee Pharmacist", "🧑‍🎓"], [700, "Newly Qualified", "🥼"],
+  [1300, "Safe Pair of Hands", "🙌"], [2200, "Clinical Pharmacist", "🩺"], [3500, "Independent Prescriber", "✍️"],
+  [5500, "Consultant Pharmacist", "🎓"], [8000, "Chief Pharmacist", "👑"]
+];
+const careerLevel = xp => { let n = 0; CAREER.forEach((c, i) => { if (xp >= c[0]) n = i; }); return n; };
+if (save.level == null) save.level = careerLevel(save.xp);
 const rankFor = (table, v) => { let r = table[0]; for (const t of table) if (v >= t[0]) r = t; return r; };
 
 // ---------- state ----------
@@ -70,6 +79,24 @@ function weakest() {
   return cats.sort((a, b) => a[1].right / a[1].total - b[1].right / b[1].total)[0][0];
 }
 
+function careerBar(gained = 0) {
+  const n = careerLevel(save.xp), [from, name, icon] = CAREER[n], nextUp = CAREER[n + 1];
+  const pct = nextUp ? Math.round(100 * (save.xp - from) / (nextUp[0] - from)) : 100;
+  return `<span class="c-ico">${icon}</span><div class="c-main"><div class="c-top"><b>Level ${n + 1} · ${name}</b>${gained ? `<em>+${gained} XP</em>` : ""}</div>` +
+    `<div class="c-track"><div style="width:${pct}%"></div></div><small>${nextUp ? `${nextUp[0] - save.xp} XP to ${nextUp[1]}` : "Top of the profession"}</small></div>`;
+}
+function celebrateLevel() {
+  const n = careerLevel(save.xp);
+  if (n <= save.level) return;
+  save.level = n; persist();
+  $("luIcon").textContent = CAREER[n][2];
+  $("luLevel").textContent = `Level ${n + 1}`;
+  $("luName").textContent = CAREER[n][1];
+  $("levelUp").classList.add("show");
+  $("luGo").focus();
+  confetti(); sfx.win(); buzz([30, 40, 30, 40, 60]);
+}
+
 function buildDeck(mode) {
   if (mode === "daily") {
     const r = rnd(todayNo() * 7919 + 17);
@@ -78,7 +105,7 @@ function buildDeck(mode) {
     return deck.map(c => ({ c, flip: r() < 0.5 }));
   }
   if (mode === "practice") {
-    let pool = S_topic === "mistakes" ? CARDS.filter(c => save.mistakes.includes(c.id)) : S_topic === "weak" ? CARDS.filter(c => c.cat === weakest()) : S_topic === "all" ? CARDS : CARDS.filter(c => c.cat === S_topic);
+    let pool = S_topic === "mistakes" ? CARDS.filter(c => save.mistakes.includes(c.id)) : S_topic === "weak" ? CARDS.filter(c => c.cat === weakest()) : S_topic === "expert" ? CARDS.filter(c => c.lvl === 3) : S_topic === "all" ? CARDS : CARDS.filter(c => c.cat === S_topic);
     if (!pool.length) pool = CARDS;
     return shuffle(pool).slice(0, 10).map(c => ({ c, flip: Math.random() < 0.5 }));
   }
@@ -89,7 +116,7 @@ function buildDeck(mode) {
 }
 
 function start(mode) {
-  S = { mode, deck: buildDeck(mode), i: 0, score: 0, streak: 0, bestStreak: 0, lives: 3, right: 0, answered: 0,
+  S = { mode, deck: buildDeck(mode), i: 0, score: 0, streak: 0, bestStreak: 0, lives: 3, right: 0, xp: 0, answered: 0,
         rank: null, grid: [], wrong: [], chaos: shuffle(CHAOS), minutes: 9 * 60, locked: false, timer: null, tLeft: 0, tMax: 0, cleared: 0 };
   show("game");
   $("sheet").classList.remove("show");
@@ -189,6 +216,8 @@ function choose(side) {
   cs.total++;
   if (!save.seen.includes(c.id)) save.seen.push(c.id);
   let gained = 0;
+  const xp = right ? c.lvl * 10 : 2; // a wrong answer still teaches a pearl
+  save.xp += xp; S.xp += xp;
   if (right) {
     S.streak++; S.right++; cs.right++;
     save.mistakes = save.mistakes.filter(id => id !== c.id);
@@ -299,26 +328,24 @@ function end() {
   $("rNext").textContent = daily ? `Next Daily Shift in ${untilTomorrow()} ⏳` : S.mode === "rush" && save.best > S.score ? `${(save.best - S.score).toLocaleString()} points off your best. One more go? 👀` : "";
   $("btnShare").style.display = S.mode === "practice" ? "none" : "";
   $("rRank").textContent = `${rank[1]}`;
+  $("rCareer").innerHTML = careerBar(S.xp);
   $("rGrid").textContent = S.grid.slice(-20).join("");
   const acc = S.answered ? Math.round(100 * S.right / S.answered) : 0;
   $("rStats").innerHTML =
     `<div><b>${S.score.toLocaleString()}</b>score</div>` +
     `<div><b>${S.right}/${S.answered}</b>patients saved</div>` +
     `<div><b>${acc}%</b>accuracy</div>` +
-    `<div><b>🔥 ${S.bestStreak}</b>best combo</div>` +
-    (S.mode === "rush" ? `<div><b>${save.best.toLocaleString()}</b>personal best</div><div><b>${nextRankText()}</b>next rank</div>` : "");
+    `<div><b>🔥 ${S.bestStreak}</b>best combo</div>`;
   const seen = new Set();
   const wrong = S.wrong.filter(c => !seen.has(c.id) && seen.add(c.id));
-  $("rPreview").textContent = S.mode === "practice" ? "" : shareText();
-  $("rPreview").style.display = S.mode === "practice" ? "none" : "";
   $("rRecap").open = false;
   $("rRecap").innerHTML = wrong.length
     ? `<summary>📚 Learn from your ${wrong.length} near-miss${wrong.length > 1 ? "es" : ""} (tap to open) ▾</summary>` + wrong.map(c =>
         `<div class="item"><b>${esc(c.who)}:</b> ${esc(c.text)}<br><span class="a">✔ ${esc(c.ok)}</span><br>${esc(c.pearl)}</div>`).join("")
     : `<summary>🏆 Zero mistakes. Your patients are very lucky.</summary>`;
   if ((S.mode !== "rush" && S.right >= 8) || newBest || (beat && S.score > beat)) { confetti(); sfx.win(); }
+  setTimeout(() => { if ($("result").classList.contains("active")) celebrateLevel(); }, 900);
 }
-const nextRankText = () => { const n = RUSH_RANKS.find(r => r[0] > S.score); return n ? `${n[2]} ${n[1]} at ${n[0].toLocaleString()}` : "👑 maxed"; };
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 
 function untilTomorrow() { const d = new Date(), t = new Date(d); t.setHours(24, 0, 0, 0); const m = Math.round((t - d) / 60000); return `${Math.floor(m / 60)}h ${m % 60}m`; }
@@ -339,19 +366,19 @@ async function share() {
   try { await navigator.clipboard.writeText(text); toastResult("✅ Copied! Paste it in your group chat"); }
   catch { prompt("Copy your score:", text); }
 }
-function toastResult(msg) { const b = $("btnShare"); const o = b.textContent; b.textContent = msg; setTimeout(() => b.textContent = o, 2200); }
+function toastResult(msg) { const b = $("btnShare"); const l = b.querySelector(".lbl"), o = l.textContent; l.textContent = msg; setTimeout(() => l.textContent = o, 2200); }
 
 // ---------- stats ----------
 function renderStats() {
   const cats = Object.entries(save.cat).sort((a, b) => b[1].total - a[1].total);
   const days = Object.keys(save.daily).length;
-  let html = `<div class="rstats"><div><b>${save.played}</b>shifts played</div><div><b>${save.best.toLocaleString()}</b>Rush best</div><div><b>${days}</b>daily shifts</div><div><b>${streakDays()}🔥</b>day streak</div><div><b>${save.seen.length}/${CARDS.length}</b>cards discovered</div><div><b>${save.mistakes.length}</b>to revise</div></div>`;
+  let html = `<div class="career">${careerBar()}</div><div class="rstats"><div><b>${save.played}</b>shifts played</div><div><b>${save.best.toLocaleString()}</b>Rush best</div><div><b>${days}</b>daily shifts</div><div><b>${streakDays()}🔥</b>day streak</div><div><b>${save.seen.length}/${CARDS.length}</b>cards discovered</div><div><b>${save.mistakes.length}</b>to revise</div></div>`;
   if (!cats.length) html += `<p class="tag">Play a shift to see your strengths and weak spots.</p>`;
   else {
     html += `<h3 style="margin:12px 0 4px">Accuracy by topic</h3>`;
     html += cats.map(([k, v]) => { const p = Math.round(100 * v.right / v.total); return `<div class="bar">${esc(k)}: <b>${p}%</b> <small>(${v.right}/${v.total})</small><div class="t"><div class="f" style="width:${p}%"></div></div></div>`; }).join("");
     const weak = cats.filter(([, v]) => v.total >= 3).sort((a, b) => a[1].right / a[1].total - b[1].right / b[1].total)[0];
-    if (weak) html += `<p class="tag">Weakest topic: <b>${esc(weak[0])}</b>. Time to open the BNF 📘</p>`;
+    if (weak && weak[1].right < weak[1].total) html += `<p class="tag">Weakest topic: <b>${esc(weak[0])}</b>. Time to open the BNF 📘</p>`;
   }
   $("statsBody").innerHTML = html;
 }
@@ -367,7 +394,12 @@ function renderHome() {
   else $("dailyLabel").textContent = `#${n} done: ${d.right}/${DAILY_LEN} ✓ · next in ${untilTomorrow()}`;
   const st = streakDays();
   $("streakBox").textContent = st ? `🔥 ${st}-day streak${save.best ? ` · 🏆 Best ${save.best.toLocaleString()}` : ""}` : save.best ? `🏆 Best ${save.best.toLocaleString()}` : "";
+  // new players see how to play; everyone else sees their career
+  $("howTo").style.display = save.played ? "none" : "";
+  $("career").style.display = save.played ? "" : "none";
+  $("career").innerHTML = careerBar();
   show("home");
+  celebrateLevel(); // in case they levelled up and quit mid-shift
 }
 
 // ---------- swipe ----------
@@ -414,13 +446,15 @@ $("btnPractice").onclick = () => {
   const w = weakest();
   const nm = save.mistakes.length;
   $("topics").innerHTML = (nm ? `<button class="chip weak" data-t="mistakes">🔁 Revise my mistakes (${nm})</button>` : "") + (w ? `<button class="chip weak" data-t="weak">🎯 My weak spot: ${esc(w)}</button>` : "") +
-    `<button class="chip" data-t="all">🎲 Everything</button>` + TOPICS.map(t => `<button class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+    `<button class="chip" data-t="all">🎲 Everything</button><button class="chip expert" data-t="expert">🧠 Expert only</button>` + TOPICS.map(t => `<button class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join("");
   $("topics").classList.toggle("show");
 };
 // tapping anywhere else closes the topic list
 document.addEventListener("click", e => { if (!e.target.closest("#topics,#btnPractice")) $("topics").classList.remove("show"); });
 $("topics").onclick = e => { const t = e.target.closest(".chip"); if (!t) return; S_topic = t.dataset.t; $("topics").classList.remove("show"); start("practice"); };
 function flash(kind) { const f = $("flash"); f.className = "flash"; void f.offsetWidth; f.className = "flash " + kind; }
+$("luGo").onclick = () => $("levelUp").classList.remove("show");
+$("career").onclick = () => $("btnStats").click();
 $("btnStats").onclick = () => { renderStats(); show("stats"); };
 $("btnStatsBack").onclick = renderHome;
 $("optL").onclick = () => choose("L");
