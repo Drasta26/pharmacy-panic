@@ -137,7 +137,7 @@ function cdCabinet() {
 // Dispensary shelving towers: tight alphabetical runs of real packs with shelf-edge labels
 function buildShelves() {
   const sorted = PACKS.slice().sort((a, b) => a[0].localeCompare(b[0]));
-  const per = 5, rows = 5;
+  const per = 6, rows = 5;
   ["towerL", "towerR", "towerBg"].forEach((tid, t) => {
     const host = $(tid); if (!host) return;
     let html = "";
@@ -146,15 +146,18 @@ function buildShelves() {
       const run = Array.from({ length: per }, (_, i) => sorted[(start + i) % sorted.length]);
       let items = "", labels = "";
       run.forEach(p => {
-        const n = rint(2, 3), w = 38, h = rint(44, 52);
-        for (let k = 0; k < n; k++) items += carton({ w, h, d: 7, pack: p });
+        const hv = hash(p[0]), n = 1 + (hv % 4), w = 30 + (hv % 14), h = 40 + ((hv >> 3) % 16);
+        for (let k = 0; k < n; k++) items += k === n - 1 && Math.random() < .3
+          ? `<span class="turned">${carton({ w: Math.round(w * .55), h, d: 7, pack: p, nameOnly: true })}</span>`
+          : carton({ w, h, d: 7, pack: p });
+        if (Math.random() < .15) items += `<span class="gap"></span>`;
         if (Math.random() < 0.25) items += Math.random() < .6 ? amber() : tub();
         labels += `<span>${esc(p[0])} ${esc(p[1])}</span>`;
       });
       const slow = r === 2 ? `style="animation-duration:${rint(220, 300)}s"` : "";
       html += `<div class="shelf"><div class="track ${r === 2 ? "drift" : ""}" ${slow}>${items}${r === 2 ? items : ""}</div><div class="edge">${labels}</div></div>`;
     }
-    html += `<div class="unitrow">${t === 1 ? cdCabinet() : fridge()}</div>`;
+    html += `<div class="unitrow">${t === 0 ? `<div class="ixstrip side" aria-label="Interaction watch"></div>` : t === 1 ? cdCabinet() : fridge()}</div>`;
     host.innerHTML = html;
   });
 }
@@ -169,14 +172,18 @@ function personFor(card, mood = "neutral") {
   const old = /\b(Nan|Grandad|Grandma|Doris|Brenda|Margaret|Edna|Ivy|Joan|June|Bert|Arthur|Wilf|Stan|Ron|Frank|Clive|Pat)\b|\b(6[5-9]|7\d|8\d|9\d)\b/.test(who);
   const pro = /Dr |GP|nurse|Nurse|Ward|ward|team|Team|tutor|Locum|dispenser|Cardiology|Palliative|Hospice|Paediatric|discharge|review|Calculation|Pop quiz/.test(card.who || "");
   const phone = /phone|Phone/.test(who);
-  return person({ r, old, pro, phone, mood });
+  const masc = /\b(he|his|him|man|dad|Dad|Grandad|husband|boy|son)\b/.test(who) && !/\b(she|her|mum|Mum|woman|Nan|wife)\b/.test(who);
+  const fem = !masc && /\b(she|her|mum|Mum|woman|Nan|wife|girl|daughter)\b/.test(who);
+  return person({ r, old, pro, phone, mood, masc, fem });
 }
-function person({ r = Math.random, old = false, pro = false, phone = false, mood = "neutral" }) {
+function person({ r = Math.random, old = false, pro = false, phone = false, mood = "neutral", masc = false, fem = false }) {
   const skin = SKIN[Math.floor(r() * SKIN.length)];
   const hair = old ? pick(["#cfcfcf", "#e6e6e6", "#b9b9b9"]) : HAIR[Math.floor(r() * HAIR.length)];
   const cloth = pro ? (r() < .5 ? "#ffffff" : "#3c6fa8") : CLOTH[Math.floor(r() * CLOTH.length)];
-  const style = Math.floor(r() * 6); // 0 short,1 long,2 bun,3 curly,4 receding,5 headscarf
-  const glasses = old ? r() < .7 : r() < .25, beard = !pro && style !== 1 && style !== 5 && r() < .25;
+  let style = Math.floor(r() * 6); // 0 short,1 long,2 bun,3 curly,4 receding,5 headscarf
+  if (masc) style = [0, 3, 4][Math.floor(r() * 3)];
+  if (fem) style = [1, 2, 5, 1, 2][Math.floor(r() * 5)];
+  const glasses = old ? r() < .7 : r() < .25, beard = masc && !pro && r() < .4;
   const mouth = mood === "happy" ? `<path d="M88 112 Q100 124 112 112" stroke="#6b2b22" stroke-width="3" fill="#7a2f24"/>`
     : mood === "sad" ? `<path d="M88 118 Q100 108 112 118" stroke="#6b2b22" stroke-width="3" fill="none" stroke-linecap="round"/>`
     : mood === "shock" ? `<ellipse cx="100" cy="115" rx="6" ry="8" fill="#5a1d18"/>`

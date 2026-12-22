@@ -234,6 +234,7 @@ function choose(side) {
   const last = S.mode !== "rush" && S.i >= S.deck.length;
   if (S.mode === "rush" && S.lives === 1 && !right) setTimeout(() => toast("⚠️ Last strike! The GPhC is watching"), 300);
   $("btnNext").textContent = over ? "😵 See my results" : last ? "🏁 Finish shift" : "Next patient ▶";
+  $("sheet").scrollTop = 0;
   setTimeout(() => $("sheet").classList.add("show"), c.pair && !right ? 1500 : 650);
 }
 
