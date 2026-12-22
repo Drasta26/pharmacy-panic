@@ -29,7 +29,9 @@
   <!-- HOME -->
   <section id="home" class="screen active">
     <div class="awning"></div>
+    <div class="floaties" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="sign layer-fg" data-depth="-6">
+      <div class="chains"><span></span><span></span></div>
       <div class="sign-board">
         <span class="sign-small">the pharmacy game</span>
         <h1>Script <span>Happens</span></h1>
@@ -52,16 +54,15 @@
     <div class="menu">
       <button class="big primary" id="btnDaily"><span class="ico">📅</span><span class="lbl">Daily Shift<small id="dailyLabel"></small></span></button>
       <button class="big hot" id="btnRush"><span class="ico">🔥</span><span class="lbl">Rush Hour<small>endless · 3 strikes</small></span></button>
-      <button class="big soft" id="btnPractice"><span class="ico">📚</span><span class="lbl">Practice<small>no timer · pick a topic</small></span></button>
+      <div class="minirow">
+        <button class="tile" id="btnPractice"><span>📚</span>Practice</button>
+        <button class="tile" id="btnLeader"><span>🏆</span>Leaderboard</button>
+        <button class="tile" id="btnStats"><span>📊</span>My stats</button>
+      </div>
       <div class="topics" id="topics"></div>
-      <button class="big soft" id="btnLeader"><span class="ico">🏆</span><span class="lbl">Leaderboard<small>optional · sign in only if you want</small></span></button>
-      <button class="big soft" id="btnStats"><span class="ico">📊</span><span class="lbl">My stats<small>strengths and weak spots</small></span></button>
     </div>
 
-    <details class="how" id="how">
-      <summary>How to play (10 seconds) ▾</summary>
-      A patient walks up to your counter. <b>Swipe</b> their speech bubble, tap an answer, or use ← →. Be right, be quick (the queue is growing!), build 🔥 combos. Wrong answers earn ⚖️ strikes. Every answer teaches you a 💡 pearl.
-    </details>
+    <p class="how1"><b>How to play:</b> swipe or tap to answer each patient. Be quick, build 🔥 combos, learn a 💡 pearl every card.</p>
     <div class="ixstrip" aria-label="Dangerous drug pairs"></div>
     <p class="disclaimer">For education and fun. UK practice. Always check the current BNF, SmPC and local guidance.</p>
   </section>
