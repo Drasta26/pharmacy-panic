@@ -49,13 +49,13 @@
       <button class="big primary" id="btnDaily"><span class="ico"><svg class="i"><use href="#i-cal"/></svg></span><span class="lbl">Daily Shift<small id="dailyLabel"></small></span><span class="week" id="week" aria-label="Daily streak"></span></button>
       <button class="big hot" id="btnRush"><span class="ico"><svg class="i"><use href="#i-clock"/></svg></span><span class="lbl">Rush Hour<small id="rushLabel"></small></span></button>
       <div class="minirow">
-        <button class="tile" id="btnPractice"><span><svg class="i"><use href="#i-book"/></svg></span>Practice</button>
+        <button class="tile" id="btnPractice" aria-expanded="false"><span><svg class="i"><use href="#i-book"/></svg></span>Practice</button>
         <button class="tile" id="btnLeader"><span><svg class="i"><use href="#i-cup"/></svg></span>Leaderboard</button>
         <button class="tile" id="btnStats"><span><svg class="i"><use href="#i-chart"/></svg></span>My stats</button>
         <div class="topics" id="topics"></div>
       </div>
     </div>
-    <button class="career" id="career" aria-label="My career level"></button>
+    <button class="career" id="career"></button>
     <div class="ixstrip" aria-label="Interaction watch"></div>
     <p class="disclaimer">For education and fun. UK practice. Always check the current BNF, SmPC and local guidance.</p>
     <div class="phoneshelf" id="homeShelf" aria-hidden="true"></div>
@@ -73,15 +73,15 @@
     <div class="band">
       <div class="phoneshelf" id="stageShelves" aria-hidden="true"></div>
       <button class="patient" id="patient" aria-label="Patient"><span class="p-emoji" id="face"></span></button>
-      <div class="bubble" id="say"></div>
+      <div class="bubble" id="say" aria-live="polite"></div>
       <div class="queue" id="queue" aria-hidden="true"></div>
       <div class="ix" id="ix"><div class="ix-pack" id="ixA"></div><div class="ix-pack" id="ixB"></div><div class="ix-boom"></div><div class="ix-wall"></div><div class="ix-msg" id="ixMsg"></div></div>
     </div>
     <div class="desk">
-      <div class="slip" id="slip"></div>
+      <div class="slip" id="slip" tabindex="-1" role="group" aria-label="Script"></div>
       <div class="foot" id="foot" aria-live="polite"></div>
     </div>
-    <div class="toast" id="toast"></div>
+    <div class="toast" id="toast" role="status"></div>
   </section>
 
   <!-- RESULT -->

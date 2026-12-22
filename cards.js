@@ -58,7 +58,7 @@ window.CARDS = [
   { id: "sick-day", cat: "Clinical", lvl: 3, emoji: "🤢", who: "Raj, type 2 diabetes, D&V since last night",
     text: "On metformin, ramipril and a diuretic. Can't keep fluids down.",
     ok: "Pause all three until eating and drinking", no: "Keep all three going and sip water often", no2: "Pause metformin only",
-    pearl: "Sick day rules (SADMANS: sulfonylureas, ACEi, diuretics, metformin, ARBs, NSAIDs, SGLT2i): pause while dehydrated, restart 24 to 48h after eating and drinking normally. Seek advice if it persists." },
+    pearl: "Sick day rules (SADMANS: sulfonylureas, ACEi, diuretics, metformin, ARBs, NSAIDs, SGLT2i): pause while dehydrated, restart 24 to 48h after eating and drinking normally. If fluids won't stay down, get medical advice the same day." },
 
   // ---------- RED FLAGS ----------
   { id: "thunderclap", cat: "Red flags", lvl: 1, emoji: "🤕", who: "Sam, 38, gripping his head",
@@ -218,7 +218,7 @@ window.CARDS = [
   { id: "rp-absent", cat: "Law & ethics", lvl: 2, emoji: "🚶", who: "Your dispenser",
     text: "'The RP's popped out for 30 minutes. A customer wants a P medicine.'",
     ok: "Wait until the RP is back", no: "Sell it: the RP is still signed in", no2: "Sell it if trained staff ask WWHAM",
-    pearl: "P medicines must be sold under a pharmacist's supervision. During RP absence (max 2 hours a day, and the RP must stay contactable and able to return promptly), no P sales; GSL sales can continue.", roast: "The RP is in Greggs and you're running an unsupervised pharmacy 🥐" },
+    pearl: "A dispenser can't sell a P medicine without supervision by a pharmacist, or by a pharmacy technician the pharmacist has authorised (allowed since 10 December 2026). Here there's neither, so wait. GSL sales can continue. The RP can be absent for up to 2 hours a day and must stay contactable.", roast: "The RP is in Greggs and you're running an unsupervised pharmacy 🥐" },
   { id: "rp-max", cat: "Law & ethics", lvl: 1, emoji: "⏳", who: "Pop quiz from your tutor",
     text: "Maximum time the Responsible Pharmacist can be absent during a business day?",
     ok: "2 hours", no: "4 hours", no2: "1 hour",

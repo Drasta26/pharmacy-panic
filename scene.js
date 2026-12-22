@@ -170,8 +170,9 @@ function personFor(card, mood = "neutral") {
   return person({ r, old, pro, phone, mood, masc, fem });
 }
 function person({ r = Math.random, old = false, pro = false, phone = false, mood = "neutral", masc = false, fem = false, child = false }) {
-  const skin = SKIN[Math.floor(r() * SKIN.length)];
-  const hair = old ? ["#cfcfcf", "#e6e6e6", "#b9b9b9"][Math.floor(r() * 3)] : HAIR[Math.floor(r() * HAIR.length)];
+  const tone = Math.floor(r() * SKIN.length), skin = SKIN[tone];
+  const natural = tone > 2 ? ["#2b1d16", "#1c1c1c", "#3a2419"] : HAIR;
+  const hair = old ? ["#cfcfcf", "#e6e6e6", "#b9b9b9"][Math.floor(r() * 3)] : natural[Math.floor(r() * natural.length)];
   const cloth = pro ? (r() < .5 ? "#ffffff" : "#3c6fa8") : CLOTH[Math.floor(r() * CLOTH.length)];
   let style = Math.floor(r() * 6); // 0 short,1 long,2 bun,3 curly,4 receding,5 headscarf
   if (masc) style = [0, 3, 4][Math.floor(r() * 3)];
