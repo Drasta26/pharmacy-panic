@@ -144,7 +144,7 @@ function nextCard() {
   if (S.i > 0 && Math.random() < 0.45) { ch.textContent = S.chaos.length ? S.chaos.pop() : pick(CHAOS); ch.classList.add("show"); }
   else ch.classList.remove("show");
   S.locked = false;
-  document.querySelector(".hint").textContent = !save.played && S.i < 2 ? "👆 swipe me ← or →, or tap an answer below" : "swipe ← or →";
+  document.querySelector(".hint").textContent = !save.played && S.i < 2 ? "👆 swipe ← → or tap an answer" : "swipe ← or →";
   S.tMax = S.tLeft = timeLimit();
   if (S.tMax) startTimer(); else { window.FX && FX.pairProgress(0.5); clearInterval(S.timer); $("timerBar").style.width = "100%"; $("timerNum").textContent = "∞"; }
   renderHud();
@@ -417,6 +417,8 @@ $("btnPractice").onclick = () => {
     `<button class="chip" data-t="all">🎲 Everything</button>` + TOPICS.map(t => `<button class="chip" data-t="${esc(t)}">${esc(t)}</button>`).join("");
   $("topics").classList.toggle("show");
 };
+// tapping anywhere else closes the topic list
+document.addEventListener("click", e => { if (!e.target.closest("#topics,#btnPractice")) $("topics").classList.remove("show"); });
 $("topics").onclick = e => { const t = e.target.closest(".chip"); if (!t) return; S_topic = t.dataset.t; $("topics").classList.remove("show"); start("practice"); };
 function flash(kind) { const f = $("flash"); f.className = "flash"; void f.offsetWidth; f.className = "flash " + kind; }
 $("btnStats").onclick = () => { renderStats(); show("stats"); };

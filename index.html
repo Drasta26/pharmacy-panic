@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Script Happens 💊 The pharmacy game</title>
 <meta name="claude:search" content="A warm, illustrated swipe card game for pharmacy students and pharmacists set in a cosy pharmacy with parallax shelves and a pill mascot. Patients come to the counter with a speech bubble; swipe or tap to dispense, query or refer, then learn a short teaching pearl. Daily shift with a shareable emoji grid, endless rush mode with combos and ranks, and a no-timer practice mode. Similar to Reigns-style swipe games and Wordle-style daily puzzles.">
 <meta name="description" content="Script Happens: a funny swipe game for pharmacy students, pre-regs and pharmacists. Save patients, dodge the GPhC, survive the shift.">
@@ -21,17 +21,13 @@
   <div class="layer l-wall"></div>
   <div class="layer tower left" id="towerL"></div>
   <div class="layer tower right" id="towerR"></div>
-  <div class="layer tower bg" id="towerBg"></div>
 </div>
 
 <div id="app">
 
   <!-- HOME -->
   <section id="home" class="screen active">
-    <div class="awning"></div>
-    <div class="floaties" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="sign layer-fg" data-depth="-6">
-      <div class="chains"><span></span><span></span></div>
       <div class="sign-board">
         <span class="sign-small">the pharmacy game</span>
         <h1>Script <span>Happens</span></h1>
@@ -58,13 +54,14 @@
         <button class="tile" id="btnPractice"><span>📚</span>Practice</button>
         <button class="tile" id="btnLeader"><span>🏆</span>Leaderboard</button>
         <button class="tile" id="btnStats"><span>📊</span>My stats</button>
+        <div class="topics" id="topics"></div>
       </div>
-      <div class="topics" id="topics"></div>
     </div>
 
     <p class="how1"><b>How to play:</b> swipe or tap to answer each patient. Be quick, build 🔥 combos, learn a 💡 pearl every card.</p>
     <div class="ixstrip" aria-label="Dangerous drug pairs"></div>
     <p class="disclaimer">For education and fun. UK practice. Always check the current BNF, SmPC and local guidance.</p>
+    <div class="phoneshelf" id="homeShelf" aria-hidden="true"></div>
   </section>
 
   <!-- GAME -->
@@ -97,6 +94,7 @@
     </div>
 
     <div class="stage">
+      <div class="phoneshelf" id="stageShelves" aria-hidden="true"></div>
       <div class="ix" id="ix"><div class="ix-pack" id="ixA"></div><div class="ix-pack" id="ixB"></div><div class="ix-spark">⚡</div><div class="ix-boom">💥</div><div class="ix-wall"></div><div class="ix-msg" id="ixMsg"></div></div>
       <div class="patient" id="patient">
         <div class="p-emoji" id="cardEmoji"></div>

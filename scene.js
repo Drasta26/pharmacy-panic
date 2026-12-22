@@ -107,59 +107,30 @@ function tub() {
   </svg>`;
 }
 
-// Bottom-of-tower units: medicines fridge and CD cabinet
-function fridge() {
-  return `<svg class="unit" viewBox="0 0 200 120" preserveAspectRatio="none">
-  <rect x="0" y="0" width="200" height="120" rx="4" fill="#eef1f4" stroke="#c4cad1"/>
-  <rect x="8" y="8" width="184" height="104" rx="2" fill="#dfe9ee"/>
-  ${[40, 72].map(y => `<rect x="10" y="${y}" width="180" height="2" fill="#b8c4cc"/>`).join("")}
-  ${Array.from({ length: 9 }, (_, i) => `<rect x="${16 + i * 19}" y="${18 + (i % 2) * 2}" width="12" height="20" rx="2" fill="${["#ffffff", "#e6eef6", "#f5f5f5"][i % 3]}" stroke="#aab6c0" stroke-width=".6"/><rect x="${16 + i * 19}" y="${30 + (i % 2) * 2}" width="12" height="4" fill="${["#2b6cb0", "#d07b16", "#2e8b57", "#8b2f8f"][i % 4]}"/>`).join("")}
-  ${Array.from({ length: 7 }, (_, i) => `<rect x="${18 + i * 24}" y="50" width="6" height="20" rx="2" fill="${["#ff9a3c", "#3a7bd5", "#7b3fa0"][i % 3]}"/><rect x="${18 + i * 24}" y="48" width="6" height="4" rx="1" fill="#e0e4e8"/>`).join("")}
-  ${Array.from({ length: 6 }, (_, i) => `<rect x="${16 + i * 29}" y="84" width="22" height="20" rx="1.5" fill="#fff" stroke="#b8c4cc" stroke-width=".6"/><rect x="${16 + i * 29}" y="96" width="22" height="5" fill="${["#1d7f6e", "#b83232", "#2b6cb0"][i % 3]}"/>`).join("")}
-  <rect x="8" y="8" width="184" height="104" rx="2" fill="url(#gGlass)"/>
-  <rect x="186" y="30" width="4" height="60" rx="2" fill="#9aa3ac"/>
-  <rect x="70" y="112" width="60" height="6" rx="1" fill="#2a3138"/><text x="100" y="117" text-anchor="middle" ${FONT} font-size="4.6" fill="#7dfc9a">4.6°C</text>
-  <text x="14" y="117" ${FONT} font-size="4.5" fill="#6b7680" font-weight="700">MEDICINES FRIDGE 2–8°C</text>
-  </svg>`;
+// Dispensary shelving towers: tight alphabetical runs of real packs
+const SORTED = PACKS.slice().sort((a, b) => a[0].localeCompare(b[0]));
+function shelfRow(start, drift) {
+  let items = "";
+  for (let i = 0; i < 6; i++) {
+    const p = SORTED[(start + i) % SORTED.length];
+    const hv = hash(p[0]), n = 1 + (hv % 4), w = 30 + (hv % 14), h = 40 + ((hv >> 3) % 16);
+    for (let k = 0; k < n; k++) items += k === n - 1 && Math.random() < .3
+      ? `<span class="turned">${carton({ w: Math.round(w * .55), h, d: 7, pack: p, nameOnly: true })}</span>`
+      : carton({ w, h, d: 7, pack: p });
+    if (Math.random() < .15) items += `<span class="gap"></span>`;
+    if (Math.random() < .25) items += Math.random() < .6 ? amber() : tub();
+  }
+  const slow = drift ? `style="animation-duration:${rint(220, 300)}s"` : "";
+  return `<div class="shelf"><div class="track ${drift ? "drift" : ""}" ${slow}>${items}${drift ? items : ""}</div><div class="edge"></div></div>`;
 }
-function cdCabinet() {
-  return `<svg class="unit" viewBox="0 0 200 120" preserveAspectRatio="none">
-  <rect x="0" y="0" width="200" height="120" rx="3" fill="url(#gSteel)"/>
-  <rect x="6" y="6" width="92" height="108" rx="2" fill="#b4bbc3" stroke="#8a9198"/><rect x="102" y="6" width="92" height="108" rx="2" fill="#b4bbc3" stroke="#8a9198"/>
-  <rect x="6" y="6" width="92" height="108" fill="url(#gFront)"/><rect x="102" y="6" width="92" height="108" fill="url(#gFront)"/>
-  <circle cx="92" cy="60" r="4.5" fill="#d9a520" stroke="#8a6a10"/><rect x="91.3" y="58" width="1.4" height="4" fill="#5a4508"/>
-  <circle cx="108" cy="60" r="4.5" fill="#d9a520" stroke="#8a6a10"/><rect x="107.3" y="58" width="1.4" height="4" fill="#5a4508"/>
-  <rect x="24" y="16" width="56" height="16" rx="2" fill="#fff"/><text x="52" y="27" text-anchor="middle" ${FONT} font-size="8" font-weight="800" fill="#b3261e">CD</text>
-  <rect x="120" y="16" width="56" height="16" rx="2" fill="#fff"/><text x="148" y="27" text-anchor="middle" ${FONT} font-size="6" font-weight="700" fill="#333">KEEP LOCKED</text>
-  </svg>`;
-}
-
-// Dispensary shelving towers: tight alphabetical runs of real packs with shelf-edge labels
 function buildShelves() {
-  const sorted = PACKS.slice().sort((a, b) => a[0].localeCompare(b[0]));
-  const per = 6, rows = 5;
-  ["towerL", "towerR", "towerBg"].forEach((tid, t) => {
-    const host = $(tid); if (!host) return;
-    let html = "";
-    for (let r = 0; r < rows; r++) {
-      const start = ((t === 1 ? rows : 0) + r) * per;
-      const run = Array.from({ length: per }, (_, i) => sorted[(start + i) % sorted.length]);
-      let items = "", labels = "";
-      run.forEach(p => {
-        const hv = hash(p[0]), n = 1 + (hv % 4), w = 30 + (hv % 14), h = 40 + ((hv >> 3) % 16);
-        for (let k = 0; k < n; k++) items += k === n - 1 && Math.random() < .3
-          ? `<span class="turned">${carton({ w: Math.round(w * .55), h, d: 7, pack: p, nameOnly: true })}</span>`
-          : carton({ w, h, d: 7, pack: p });
-        if (Math.random() < .15) items += `<span class="gap"></span>`;
-        if (Math.random() < 0.25) items += Math.random() < .6 ? amber() : tub();
-        labels += `<span>${esc(p[0])} ${esc(p[1])}</span>`;
-      });
-      const slow = r === 2 ? `style="animation-duration:${rint(220, 300)}s"` : "";
-      html += `<div class="shelf"><div class="track ${r === 2 ? "drift" : ""}" ${slow}>${items}${r === 2 ? items : ""}</div><div class="edge">${labels}</div></div>`;
-    }
-    html += `<div class="unitrow">${t === 0 ? `<div class="ixstrip side" aria-label="Interaction watch"></div>` : t === 1 ? cdCabinet() : fridge()}</div>`;
-    host.innerHTML = html;
-  });
+  const rows = (first, n, driftRow) => Array.from({ length: n }, (_, r) => shelfRow((first + r) * 6, r === driftRow)).join("");
+  // desktop: a tower each side of the game. The left one ends in the interaction watch screen.
+  $("towerL").innerHTML = rows(0, 5, 2) + `<div class="unitrow"><div class="ixstrip side" aria-label="Interaction watch"></div></div>`;
+  $("towerR").innerHTML = rows(5, 6, 2);
+  // phones: shelves only behind the patient, and one at the foot of the home screen
+  $("stageShelves").innerHTML = rows(0, 5, 1);
+  $("homeShelf").innerHTML = rows(3, 1, 0);
 }
 
 // ---------- people (replace emoji patients) ----------

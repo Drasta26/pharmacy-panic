@@ -47,7 +47,6 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 
 /* ---------- home ---------- */
 #home{padding-top:0}
-.awning{width:calc(100% + 32px);height:48px;flex:none;margin:0 -16px;background:repeating-linear-gradient(90deg,var(--teal) 0 34px,#fff 34px 68px);
   -webkit-mask:radial-gradient(17px at 17px 100%,#0000 96%,#000) 0 0/34px 100%;mask:radial-gradient(17px at 17px 100%,#0000 96%,#000) 0 0/34px 100%}
 .sign{position:relative;margin:10px 0 2px;transform:translate(calc(var(--px)*-6px),calc(var(--py)*-4px));transition:transform .25s ease-out}
 .sign-board{background:var(--paper);border:4px solid var(--wood);border-radius:22px;padding:8px 22px 12px;text-align:center;box-shadow:0 8px 0 var(--wood-d),0 18px 30px rgba(61,43,37,.12);animation:swing 5s ease-in-out infinite;transform-origin:50% -20px}
@@ -210,7 +209,7 @@ h2{font:700 1.7rem/1.1 var(--head);text-align:center;color:var(--teal-d)}
 #confetti{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:3}
 
 @media (max-height:720px){
-  h1{font-size:2.3rem}.awning{height:36px}.pip{width:48px;height:76px}.pip-top{border-radius:24px 24px 0 0}.pip-bot{border-radius:0 0 24px 24px}
+  h1{font-size:2.3rem}.pip{width:48px;height:76px}.pip-top{border-radius:24px 24px 0 0}.pip-bot{border-radius:0 0 24px 24px}
   .big{padding:9px 14px;margin:4px 0}.big .ico{width:36px;height:36px;font-size:1.3rem}
   .p-emoji{font-size:4.4rem}.text{font-size:1rem}.choice{min-height:60px}.card{padding:12px 14px 10px}
   .stage{min-height:90px;margin-top:16px}.chaos{min-height:22px;font-size:.72rem}
@@ -325,18 +324,13 @@ body.quake #app{animation:quake .5s}
 /* dispensary shelving: white melamine, warm downlight, alphabetical runs */
 .tower{top:4%;bottom:4%;background:linear-gradient(180deg,#fbfaf8,#f1eee9);border-radius:6px;box-shadow:inset 0 18px 24px -12px rgba(0,0,0,.18),inset 0 0 0 6px #fff,0 24px 40px rgba(61,43,37,.12);display:flex;flex-direction:column;padding:6px 6px 0}
 .tower::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0,rgba(255,236,200,.35),transparent 55%);pointer-events:none;z-index:2}
-.tower .shelf{position:relative;flex:1;overflow:hidden;border-bottom:none;min-height:0}
-.tower .track{position:absolute;left:4px;bottom:16px;display:flex;align-items:flex-end;gap:1px;width:max-content;animation:none}
-.tower .track.drift{animation:conveyor 260s linear infinite}
-.tower .track .med{margin-right:-1px}
-.tower .edge{position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(180deg,#ffffff,#e9e6e1);border-top:1px solid #d9d4cc;box-shadow:0 4px 6px -2px rgba(0,0,0,.18);display:flex;gap:4px;padding:2px 6px;overflow:hidden;white-space:nowrap}
-.tower .edge span{font:700 8px/11px var(--body);color:#5b5248;background:#fffbe6;border:1px solid #e5dcc0;border-radius:2px;padding:0 4px;flex:none}
+.tower .shelf,.phoneshelf .shelf{position:relative;flex:1;overflow:hidden;border-bottom:none;min-height:0}
+.tower .track,.phoneshelf .track{position:absolute;left:4px;bottom:16px;display:flex;align-items:flex-end;gap:1px;width:max-content;animation:none}
+.tower .track.drift,.phoneshelf .track.drift{animation:conveyor 260s linear infinite}
+.tower .track .med,.phoneshelf .track .med{margin-right:-1px}
+.tower .edge,.phoneshelf .edge{position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(180deg,#ffffff,#e9e6e1);border-top:1px solid #d9d4cc;box-shadow:0 4px 6px -2px rgba(0,0,0,.18);display:flex;gap:4px;padding:2px 6px;overflow:hidden;white-space:nowrap}
 .unitrow{flex:0 0 22%;padding:6px 0 0;display:flex}
 .unit{width:100%;height:100%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.15))}
-.tower.bg{display:none}
-@media (max-width:780px){
-  .tower.bg{display:flex;left:-8%;right:-8%;width:auto;max-width:none;top:20%;bottom:0;filter:blur(1.6px) saturate(.85);opacity:.5;transform:none}
-}
 /* people */
 .p-emoji{font-size:0;line-height:0}
 .person{width:190px;height:auto;display:block}
@@ -374,8 +368,8 @@ body.quake #app{animation:quake .5s}
 .ixstrip.side .st-a,.ixstrip.side .st-b{top:22%}
 .ixstrip.side .st-x{top:30%}
 @media (max-width:1000px){.ixstrip.side{display:none}}
-.tower .turned{display:inline-block;transform:skewY(-4deg);filter:brightness(.94)}
-.tower .gap{display:inline-block;width:14px}
+.tower .turned,.phoneshelf .turned{display:inline-block;transform:skewY(-4deg);filter:brightness(.94)}
+.tower .gap,.phoneshelf .gap{display:inline-block;width:14px}
 .ixstrip{z-index:0;isolation:isolate}
 #btnNext{z-index:2}
 @media (max-width:370px){.grid{font-size:1.15rem;letter-spacing:1px}}
@@ -413,24 +407,9 @@ body.quake #app{animation:quake .5s}
 /* ---------- landing page polish ---------- */
 .scene::after{content:"";position:absolute;inset:-20% -20% 40%;background:
   conic-gradient(from 180deg at 50% 0%,transparent 0 160deg,rgba(255,236,196,.55) 168deg,transparent 176deg,rgba(255,236,196,.45) 184deg,transparent 192deg,rgba(255,236,196,.5) 200deg,transparent 210deg 360deg);
-  pointer-events:none;animation:rays 14s ease-in-out infinite alternate;mix-blend-mode:screen}
+  pointer-events:none;animation:rays 14s ease-in-out infinite alternate}
 @keyframes rays{to{transform:rotate(4deg) scale(1.05)}}
 #home>*{position:relative;z-index:1}
-#home .awning{z-index:2;height:52px;filter:drop-shadow(0 6px 6px rgba(22,122,111,.25))}
-#home .awning::after{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:linear-gradient(180deg,rgba(0,0,0,.15),transparent)}
-.floaties{position:absolute!important;inset:0;z-index:0!important;pointer-events:none;overflow:hidden}
-.floaties i{position:absolute;bottom:-40px;width:14px;height:30px;border-radius:7px;background:linear-gradient(180deg,var(--coral) 50%,#fff 50%);box-shadow:inset -3px 0 0 rgba(0,0,0,.08),0 4px 8px rgba(61,43,37,.15);opacity:.5;animation:floatup linear infinite}
-.floaties i:nth-child(1){left:6%;animation-duration:19s;transform:rotate(20deg)}
-.floaties i:nth-child(2){left:18%;animation-duration:24s;animation-delay:-6s;background:linear-gradient(180deg,var(--teal) 50%,#fff 50%)}
-.floaties i:nth-child(3){left:32%;animation-duration:28s;animation-delay:-14s;width:10px;height:22px}
-.floaties i:nth-child(4){left:52%;animation-duration:21s;animation-delay:-3s;background:linear-gradient(180deg,#ffc94d 50%,#fff 50%)}
-.floaties i:nth-child(5){left:66%;animation-duration:26s;animation-delay:-18s}
-.floaties i:nth-child(6){left:78%;animation-duration:22s;animation-delay:-9s;background:linear-gradient(180deg,#8a6cf0 50%,#fff 50%);width:10px;height:22px}
-.floaties i:nth-child(7){left:90%;animation-duration:30s;animation-delay:-21s;background:linear-gradient(180deg,var(--teal) 50%,#fff 50%)}
-.floaties i:nth-child(8){left:44%;animation-duration:33s;animation-delay:-25s;width:9px;height:20px}
-@keyframes floatup{from{transform:translateY(0) rotate(0)}to{transform:translateY(-110vh) rotate(260deg)}}
-.chains{display:flex;justify-content:space-between;width:70%;margin:0 auto -4px;height:12px}
-.chains span{width:3px;height:100%;background:repeating-linear-gradient(180deg,#9a7a52 0 3px,#d9b98a 3px 5px);border-radius:2px}
 #home .sign-board{background:linear-gradient(180deg,#fffdf8,#fff4e4);border:5px solid transparent;background-clip:padding-box;position:relative;box-shadow:0 0 0 5px #c98b55,0 0 0 8px #e7b47c,0 10px 0 4px #a8703d,0 22px 36px rgba(61,43,37,.22),inset 0 0 0 2px #fff,inset 0 -10px 24px rgba(201,139,85,.18)}
 #home h1{background:linear-gradient(180deg,#1fae9c,#0f6e63);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(255,255,255,.9)) drop-shadow(0 4px 6px rgba(15,110,99,.18))}
 #home h1 span{background:linear-gradient(180deg,#ff8a73,#e0434f);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -447,4 +426,85 @@ body.quake #app{animation:quake .5s}
 .tile:nth-child(3) span{background:linear-gradient(180deg,#ffe8e3,#ffd0c6)}
 .challenge{box-shadow:0 5px 0 #c23b5a,0 12px 24px rgba(226,85,74,.25)}
 #home .ixstrip{background:linear-gradient(180deg,#fffdf8,#fff3ee);border:1px solid #fff}
-@media (prefers-reduced-motion:reduce){.floaties,.scene::after{display:none}}
+@media (prefers-reduced-motion:reduce){.scene::after{display:none}}
+.ixstrip.side{margin:0}
+.phoneshelf{display:none}
+/* ---------- phones ---------- */
+html,body{height:100dvh}
+button{touch-action:manipulation}
+@media (max-width:780px),(max-height:480px){
+  .tower{display:none}
+  .scene::after{display:none}
+  .screen{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  #game{padding-bottom:0}
+  /* shelves that don't fit wrap out of sight, so only whole shelves ever show */
+  .phoneshelf{display:flex;flex-flow:column-reverse wrap;overflow:hidden;pointer-events:none}
+  .phoneshelf .shelf{flex:0 0 92px;width:100%;height:92px}
+  .stage .phoneshelf{position:absolute;inset:0 -16px;z-index:0;transition:opacity .3s}
+  .stage:has(.ix.on) .phoneshelf{opacity:.22}
+  .patient,.mini-pip{z-index:2}
+  .counter{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+  .mini{min-width:48px;min-height:44px;font-size:.95rem}
+  .q-track{height:16px;top:6px}
+  #timerNum{font-size:.72rem;top:8px}
+  .chaos{min-height:22px}
+  .choice{min-height:76px;font-size:1.05rem}
+  .text{font-size:1.2rem}
+  .hint{font-size:.78rem;color:#6b554b}
+  /* answer sheet: Next is always visible, the watch is one compact line */
+  .sheet{max-height:86%;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  .ixstrip.insheet{height:78px;min-height:78px;padding:0}
+  .ixstrip.insheet .st-a,.ixstrip.insheet .st-b{transform:scale(.72);transform-origin:top left;top:22px}
+  .ixstrip.insheet .st-b{left:120px}
+  .ixstrip.insheet.hit .st-a{left:16px}
+  .ixstrip.insheet.hit .st-b{left:52px}
+  .ixstrip.insheet .st-x{left:54px;top:28px;font-size:2rem}
+  .ixstrip.insheet .st-cap{left:112px;right:10px;top:22px;bottom:4px;padding:0;display:flex;align-items:center;text-align:left;font-size:.84rem}
+  /* home */
+  #home{padding-bottom:0}
+  #home .sign{margin-top:auto}
+  #home .disclaimer{margin-bottom:auto}
+  #homeShelf{flex:0 1 92px;width:calc(100% + 32px);margin:8px -16px 0;min-height:0}
+}
+@media (max-width:780px) and (min-height:760px){
+  .text{font-size:1.4rem}
+  .choice{min-height:88px;font-size:1.12rem}
+  #home .big{padding:14px;margin:6px 0;font-size:1.3rem}
+  #home .big small{font-size:.84rem}
+  .tile{font-size:.95rem;padding:12px 4px}
+}
+@media (max-width:780px) and (max-height:700px){#homeShelf{display:none}}
+@media (max-height:640px){#home .pip-wrap{display:flex}}
+@media (max-height:590px){#home .pip-wrap{display:none}}
+/* phone on its side: two columns, still no scrolling */
+@media (max-height:480px) and (orientation:landscape){
+  #app{max-width:820px}
+  #homeShelf,#home .pip-wrap,#home .ixstrip{display:none}
+  #home.active{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;align-content:center;justify-items:center;align-items:center}
+  #home .sign,#home .disclaimer{margin:0}
+  #home .menu{grid-column:2;grid-row:1/span 5}
+  #home .sign,#home .challenge,#home .streak,#home .how1,#home .disclaimer{grid-column:1}
+  #game.active{display:grid;grid-template-columns:3fr 2fr;grid-template-rows:auto auto auto 1fr auto;column-gap:16px}
+  .hud,.queue,.chaos{grid-column:1/-1}
+  .chaos{min-height:0;height:16px;padding:0}
+  .deck{grid-column:1;grid-row:4;align-self:center}
+  .card{max-width:none;padding:8px 14px}
+  .card::after{display:none}
+  .choice{min-height:56px}
+  .hint{display:none}
+  .stage{grid-column:2;grid-row:4;align-self:stretch;margin:0;min-height:0}
+  .stage .phoneshelf{inset:0}
+  .person{width:120px}
+  .counter{grid-column:1/-1;padding-top:0}
+  .sheet{max-height:94%}
+  .ixstrip.insheet{display:none}
+}
+@media (max-height:600px) and (orientation:portrait){
+  .text{font-size:1.05rem}
+  .choice{font-size:.92rem;padding:8px 6px;min-height:64px}
+  .stage{min-height:70px;margin-top:12px}
+  .person{width:110px}
+}
+/* topic list opens just above the Practice tile, never over it */
+.minirow{position:relative}
+.topics{left:0;right:0;bottom:calc(100% + 10px);margin:0}
