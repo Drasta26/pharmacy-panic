@@ -19,12 +19,9 @@
 <!-- Illustrated pharmacy backdrop (parallax layers) -->
 <div class="scene" id="scene" aria-hidden="true">
   <div class="layer l-wall"></div>
-  <div class="layer l-window" data-depth="6">
-    <div class="sky"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div></div>
-  </div>
   <div class="layer tower left" id="towerL"></div>
   <div class="layer tower right" id="towerR"></div>
-  <div class="layer l-deco" data-depth="24"><div class="wallclock">🕰️</div><div class="cross">✚</div></div>
+  <div class="layer tower bg" id="towerBg"></div>
 </div>
 
 <div id="app">
@@ -115,7 +112,6 @@
     <div class="counter">
       <div class="gamebar">
         <button class="mini" id="btnQuit">✖ Quit</button>
-        <div class="ixstrip small" aria-hidden="true"></div>
         <button class="mini" id="btnMute">🔊</button>
       </div>
     </div>
@@ -125,6 +121,7 @@
       <div class="quip" id="quip"></div>
       <div class="qrecap" id="qrecap"></div>
       <div class="pearl"><b>💡 Pearl</b> <span class="topic" id="pearlTopic"></span><p id="pearl"></p></div>
+      <div class="ixstrip insheet" aria-label="Interaction watch"></div>
       <button class="big primary" id="btnNext">Next patient ▶</button>
     </div>
     <div class="toast" id="toast"></div>
@@ -179,6 +176,7 @@
     <button class="linkbtn" type="button" id="lbClose">No thanks, keep playing</button>
   </form>
 </div>
+<aside class="ixstrip side" aria-label="Interaction watch"></aside>
 <div class="flash" id="flash"></div>
 <div class="nooo" id="nooo"><span>N</span><span>O</span><span>O</span><span>O</span><span>O</span><span>O</span><span>!</span><small>serious interaction</small></div>
 <canvas id="confetti"></canvas>

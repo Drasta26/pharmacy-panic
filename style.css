@@ -316,3 +316,54 @@ body.quake #app{animation:quake .5s}
 .modal.show{display:flex}
 .modal input{width:100%;font:700 16px var(--body);padding:12px 14px;border-radius:14px;border:2px solid #f0d3b5;margin:5px 0;background:#fff}
 .modal input:focus{outline:none;border-color:var(--teal)}
+
+/* =========== naturalistic pass =========== */
+#game{overflow:hidden}
+.l-wall{background:
+  radial-gradient(ellipse at 50% -10%,rgba(255,244,222,.9),transparent 60%),
+  linear-gradient(180deg,#f7f1e8 0%,#efe6da 100%)}
+/* dispensary shelving: white melamine, warm downlight, alphabetical runs */
+.tower{top:4%;bottom:4%;background:linear-gradient(180deg,#fbfaf8,#f1eee9);border-radius:6px;box-shadow:inset 0 18px 24px -12px rgba(0,0,0,.18),inset 0 0 0 6px #fff,0 24px 40px rgba(61,43,37,.12);display:flex;flex-direction:column;padding:6px 6px 0}
+.tower::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0,rgba(255,236,200,.35),transparent 55%);pointer-events:none;z-index:2}
+.tower .shelf{position:relative;flex:1;overflow:hidden;border-bottom:none;min-height:0}
+.tower .track{position:absolute;left:4px;bottom:16px;display:flex;align-items:flex-end;gap:1px;width:max-content;animation:none}
+.tower .track.drift{animation:conveyor 260s linear infinite}
+.tower .track .med{margin-right:-1px}
+.tower .edge{position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(180deg,#ffffff,#e9e6e1);border-top:1px solid #d9d4cc;box-shadow:0 4px 6px -2px rgba(0,0,0,.18);display:flex;gap:4px;padding:2px 6px;overflow:hidden;white-space:nowrap}
+.tower .edge span{font:700 8px/11px var(--body);color:#5b5248;background:#fffbe6;border:1px solid #e5dcc0;border-radius:2px;padding:0 4px;flex:none}
+.unitrow{flex:0 0 22%;padding:6px 0 0;display:flex}
+.unit{width:100%;height:100%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.15))}
+.tower.bg{display:none}
+@media (max-width:780px){
+  .tower.bg{display:flex;left:-8%;right:-8%;width:auto;max-width:none;top:20%;bottom:0;filter:blur(1.6px) saturate(.85);opacity:.5;transform:none}
+}
+/* people */
+.p-emoji{font-size:0;line-height:0}
+.person{width:190px;height:auto;display:block}
+@media (max-height:720px){.person{width:140px}}
+@media (min-height:760px){.person{width:210px}}
+.patient{margin-bottom:-22px}
+/* counter: oak top with a stone lip */
+.counter{background:
+  linear-gradient(180deg,#e7e2da 0 7px,#cfc8bd 7px 10px,transparent 10px),
+  repeating-linear-gradient(92deg,rgba(90,55,25,.06) 0 3px,transparent 3px 11px),
+  repeating-linear-gradient(88deg,rgba(255,255,255,.05) 0 2px,transparent 2px 17px),
+  linear-gradient(180deg,#c8925e,#b07a48);border-top:0;box-shadow:0 -10px 24px rgba(61,43,37,.16)}
+.counter::before{display:none}
+.mini{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+/* Pip: soft shading */
+.pip-top{background:radial-gradient(circle at 35% 30%,#ffb3a8,var(--coral) 55%,#d95a4c);box-shadow:none}
+.pip-bot{background:radial-gradient(circle at 35% 20%,#fff,#f1ece6 70%,#d9d2ca);box-shadow:none}
+/* interaction watch */
+.ixstrip{flex:none;height:auto;min-height:104px;padding:20px 8px 20px;background:rgba(255,253,248,.96)}
+.ixstrip .st-title{position:absolute;left:10px;top:4px;font:800 .68rem var(--body);color:#a3171d;letter-spacing:.3px}
+.ixstrip .st-a,.ixstrip .st-b{top:18px}
+.ixstrip .st-x{top:30px}
+.ixstrip.hit .st-x{animation-delay:.75s}
+.ixstrip.hit .st-cap{transition-delay:.9s}
+.ixstrip .st-cap{font-size:.7rem;line-height:1.2;padding:0 8px}
+.ixstrip.side{position:fixed;left:24px;bottom:24px;width:calc(50vw - 300px);max-width:300px;min-width:220px;z-index:2;box-shadow:0 10px 30px rgba(61,43,37,.18)}
+.ixstrip.insheet{max-width:none;margin:0 0 12px;box-shadow:none;background:#fff5f3}
+@media (max-width:780px){.ixstrip.side{display:none}}
+@media (min-width:781px){.ixstrip.insheet{display:none}}
+@media (max-width:1000px) and (min-width:781px){.ixstrip.side{display:none}.ixstrip.insheet{display:block}}

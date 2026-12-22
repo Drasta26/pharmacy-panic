@@ -1,226 +1,282 @@
-// Script Happens: naturalistic medicine art (SVG), side shelving towers, interaction strip and FX
+// Script Happens: naturalistic pharmacy art (SVG): real UK packs, dispensary shelving, people, interaction watch, FX
 (() => {
 "use strict";
 const $ = id => document.getElementById(id);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const hash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const seeded = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 let uid = 0;
-
-// Shared gradients and soft shadows, referenced by every item
-const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<linearGradient id="gAmber" x1="0" x2="1"><stop offset="0" stop-color="#2a1203"/><stop offset=".18" stop-color="#6e3408"/><stop offset=".38" stop-color="#b8681c"/><stop offset=".47" stop-color="#e0a050"/><stop offset=".56" stop-color="#a85a14"/><stop offset=".86" stop-color="#4f2405"/><stop offset="1" stop-color="#220e02"/></linearGradient>
-<linearGradient id="gAmberV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".15" stop-color="#000" stop-opacity="0"/><stop offset=".9" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
-<linearGradient id="gHdpe" x1="0" x2="1"><stop offset="0" stop-color="#c9ccd1"/><stop offset=".25" stop-color="#f7f8f9"/><stop offset=".45" stop-color="#ffffff"/><stop offset=".75" stop-color="#e4e6ea"/><stop offset="1" stop-color="#aeb3ba"/></linearGradient>
-<linearGradient id="gCap" x1="0" x2="1"><stop offset="0" stop-color="#bfc3c9"/><stop offset=".3" stop-color="#fbfbfc"/><stop offset=".55" stop-color="#eceef1"/><stop offset="1" stop-color="#9da3ab"/></linearGradient>
-<linearGradient id="gFoil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9ecef"/><stop offset=".35" stop-color="#b9c0c8"/><stop offset=".6" stop-color="#f4f6f8"/><stop offset="1" stop-color="#9aa3ad"/></linearGradient>
-<linearGradient id="gFront" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient>
-<linearGradient id="gTopLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".85" stop-color="#000" stop-opacity=".0"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></linearGradient>
-<linearGradient id="gShine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="gBlue" x1="0" x2="1"><stop offset="0" stop-color="#1c3f8f"/><stop offset=".35" stop-color="#3b6fd8"/><stop offset=".55" stop-color="#5d8ff0"/><stop offset="1" stop-color="#16326f"/></linearGradient>
-<radialGradient id="gShadow"><stop offset="0" stop-color="#2a1d18" stop-opacity=".32"/><stop offset="1" stop-color="#2a1d18" stop-opacity="0"/></radialGradient>
-</defs></svg>`;
-
-// Muted, real-world pharma palette (generics are mostly white with one brand colour)
-const BRAND = ["#1d5fa8", "#c8323b", "#218a52", "#6a3f9e", "#e08a00", "#0f8f99", "#c2187a", "#2f3a46", "#0b6e4f", "#b84a12", "#4a6fa5", "#8a1c3c"];
-const NAMES = ["Amlodipine", "Atorvastatin", "Omeprazole", "Metformin", "Ramipril", "Sertraline", "Paracetamol", "Ibuprofen", "Lansoprazole", "Bisoprolol",
-  "Levothyroxine", "Cetirizine", "Loratadine", "Naproxen", "Gabapentin", "Citalopram", "Folic Acid", "Furosemide", "Doxycycline", "Amoxicillin",
-  "Simvastatin", "Losartan", "Apixaban", "Mirtazapine", "Prednisolone", "Colecalciferol", "Tamsulosin", "Fluoxetine", "Clopidogrel", "Indapamide"];
-const STR = ["5 mg", "10 mg", "20 mg", "40 mg", "50 mg", "100 mg", "250 mg", "500 mg", "1 mg", "25 mg", "2.5 mg"];
-const FORM = ["film-coated tablets", "tablets", "hard capsules", "gastro-resistant capsules"];
 const FONT = `font-family="Helvetica Neue,Helvetica,Arial,sans-serif"`;
 
-// Medicine carton, 3/4 view, with a few real-world design styles
-function carton({ w = 46, h = 60, d = 9, color = pick(BRAND), name = pick(NAMES), str = pick(STR), big = false, style = rint(0, 3) } = {}) {
-  const W = w + d, H = h + d, fs = big ? 8.6 : Math.max(4.2, w / 10), id = "c" + (++uid);
-  const legal = Math.random() < 0.65 ? "POM" : "P";
-  let art = "";
-  if (style === 0) { // white box, coloured lower band with a soft curve
-    art = `<path d="M0 ${d + h * .58} C ${w * .35} ${d + h * .5}, ${w * .7} ${d + h * .66}, ${w} ${d + h * .56} V ${d + h} H0Z" fill="${color}"/>`;
-  } else if (style === 1) { // white box with coloured side stripe and top bar
-    art = `<rect x="0" y="${d}" width="${w * .1}" height="${h}" fill="${color}"/><rect x="0" y="${d + h * .62}" width="${w}" height="${h * .05}" fill="${color}" opacity=".85"/>`;
-  } else if (style === 2) { // full colour box with white panel
-    art = `<rect x="0" y="${d}" width="${w}" height="${h}" fill="${color}"/><rect x="${w * .06}" y="${d + h * .08}" width="${w * .88}" height="${h * .42}" rx="1.5" fill="#fff" opacity=".96"/>`;
-  } else { // white box with diagonal swoosh
-    art = `<path d="M${w * .2} ${d + h} L${w} ${d + h * .45} V${d + h * .7} L${w * .55} ${d + h}Z" fill="${color}" opacity=".9"/><path d="M0 ${d + h} L${w * .75} ${d + h * .6} V${d + h * .68} L${w * .18} ${d + h}Z" fill="${color}" opacity=".45"/>`;
-  }
-  const tx = style === 1 ? w * .16 : w * .1, ty = d + h * .2;
-  const dark = style === 2 ? "#1d2430" : "#1d2430";
-  const side = `<polygon points="${w},${d} ${W},0 ${W},${h} ${w},${H}" fill="${style === 2 ? color : "#eef0f2"}"/>
-    <polygon points="${w},${d} ${W},0 ${W},${h} ${w},${H}" fill="#000" opacity="${style === 2 ? .28 : .1}"/>
-    ${Array.from({ length: 9 }, (_, i) => `<line x1="${w + 1.6 + i * (d - 3) / 8}" y1="${H * .55 - i * (d / 9)}" x2="${w + 1.6 + i * (d - 3) / 8}" y2="${H * .72 - i * (d / 9)}" stroke="#222" stroke-width="${i % 3 ? .35 : .7}" opacity=".55"/>`).join("")}`;
-  return `<svg class="med carton" viewBox="0 0 ${W} ${H + 6}" width="${W}" height="${H + 6}">
-  <ellipse cx="${W * .52}" cy="${H + 1.5}" rx="${W * .55}" ry="3.6" fill="url(#gShadow)"/>
-  <polygon points="0,${d} ${d},0 ${W},0 ${w},${d}" fill="#fbfbfc"/>
-  ${Array.from({ length: 3 }, (_, i) => `<circle cx="${d * .5 + w * .3 + i * 2.2}" cy="${d * .5}" r=".55" fill="#c9cdd2"/>`).join("")}
-  <polygon points="0,${d} ${d},0 ${W},0 ${w},${d}" fill="#000" opacity=".03"/>
+const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gAmber" x1="0" x2="1"><stop offset="0" stop-color="#2a1203"/><stop offset=".18" stop-color="#6e3408"/><stop offset=".38" stop-color="#b0631b"/><stop offset=".47" stop-color="#d79a52"/><stop offset=".56" stop-color="#a1561a"/><stop offset=".86" stop-color="#4f2405"/><stop offset="1" stop-color="#220e02"/></linearGradient>
+<linearGradient id="gHdpe" x1="0" x2="1"><stop offset="0" stop-color="#c9ccd1"/><stop offset=".3" stop-color="#fafafa"/><stop offset=".75" stop-color="#e4e6ea"/><stop offset="1" stop-color="#aeb3ba"/></linearGradient>
+<linearGradient id="gCap" x1="0" x2="1"><stop offset="0" stop-color="#bfc3c9"/><stop offset=".3" stop-color="#fbfbfc"/><stop offset="1" stop-color="#9da3ab"/></linearGradient>
+<linearGradient id="gFront" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".07"/></linearGradient>
+<linearGradient id="gTopShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".06"/><stop offset=".25" stop-color="#000" stop-opacity="0"/></linearGradient>
+<linearGradient id="gSteel" x1="0" x2="1"><stop offset="0" stop-color="#8d949c"/><stop offset=".4" stop-color="#c9ced4"/><stop offset=".7" stop-color="#aab1b9"/><stop offset="1" stop-color="#7c838b"/></linearGradient>
+<linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".4" stop-color="#e8f4f8" stop-opacity=".15"/><stop offset=".6" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#dfeef3" stop-opacity=".1"/></linearGradient>
+<radialGradient id="gShadow"><stop offset="0" stop-color="#2a1d18" stop-opacity=".3"/><stop offset="1" stop-color="#2a1d18" stop-opacity="0"/></radialGradient>
+<radialGradient id="gFace" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></radialGradient>
+<linearGradient id="gCloth" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+</defs></svg>`;
+
+// Real UK packs: name, strength, form, count, legal class, livery colour
+const PACKS = [
+  ["Allopurinol", "100 mg", "tablets", 28, "POM", "#2b6cb0"], ["Amitriptyline", "10 mg", "tablets", 28, "POM", "#7b3fa0"],
+  ["Amlodipine", "5 mg", "tablets", 28, "POM", "#1d7f6e"], ["Amoxicillin", "500 mg", "capsules", 21, "POM", "#b83232"],
+  ["Apixaban", "5 mg", "film-coated tablets", 56, "POM", "#8a5a2b"], ["Aspirin", "75 mg", "dispersible tablets", 28, "P", "#2f7d32"],
+  ["Atorvastatin", "20 mg", "film-coated tablets", 28, "POM", "#c0392b"], ["Bendroflumethiazide", "2.5 mg", "tablets", 28, "POM", "#355c9a"],
+  ["Bisoprolol", "2.5 mg", "film-coated tablets", 28, "POM", "#d07b16"], ["Cetirizine", "10 mg", "film-coated tablets", 30, "P", "#2a8a9e"],
+  ["Citalopram", "20 mg", "film-coated tablets", 28, "POM", "#5b4a9e"], ["Clopidogrel", "75 mg", "film-coated tablets", 28, "POM", "#b0275a"],
+  ["Co-codamol", "30/500 mg", "tablets", 100, "POM", "#1f5f99"], ["Doxycycline", "100 mg", "capsules", 8, "POM", "#7a8a1e"],
+  ["Folic Acid", "5 mg", "tablets", 28, "POM", "#c77d1a"], ["Furosemide", "40 mg", "tablets", 28, "POM", "#0e7a8a"],
+  ["Ibuprofen", "400 mg", "tablets", 24, "P", "#c4372f"], ["Lansoprazole", "30 mg", "gastro-resistant capsules", 28, "POM", "#6c3d8f"],
+  ["Levothyroxine", "50 micrograms", "tablets", 28, "POM", "#1c6e46"], ["Lisinopril", "10 mg", "tablets", 28, "POM", "#a14b16"],
+  ["Loratadine", "10 mg", "tablets", 30, "P", "#2f6fb0"], ["Losartan", "50 mg", "film-coated tablets", 28, "POM", "#2e8b57"],
+  ["Metformin", "500 mg", "film-coated tablets", 84, "POM", "#3a5fa8"], ["Mirtazapine", "15 mg", "film-coated tablets", 28, "POM", "#9e3c6a"],
+  ["Naproxen", "250 mg", "tablets", 28, "POM", "#2d7f9e"], ["Omeprazole", "20 mg", "gastro-resistant capsules", 28, "POM", "#8b2f8f"],
+  ["Paracetamol", "500 mg", "tablets", 32, "P", "#d23b3b"], ["Prednisolone", "5 mg", "tablets", 28, "POM", "#5c7f1e"],
+  ["Ramipril", "5 mg", "capsules", 28, "POM", "#b0452a"], ["Sertraline", "50 mg", "film-coated tablets", 28, "POM", "#2b7bb9"],
+  ["Simvastatin", "40 mg", "film-coated tablets", 28, "POM", "#a3324a"], ["Tamsulosin", "400 micrograms", "MR capsules", 30, "POM", "#5a6f8f"],
+  ["Warfarin", "1 mg", "tablets", 28, "POM", "#7a5a1e"]
+];
+
+// Fit a line of text inside a width (shrinks font, never overflows)
+const fit = (txt, maxW, fs) => Math.min(fs, (maxW / Math.max(1, String(txt).length)) * 1.85);
+
+// UK-generic style medicine carton in 3/4 view
+function carton({ w = 46, h = 60, d = 9, pack = pick(PACKS), big = false, nameOnly = false, style } = {}) {
+  const [name, str, form, count, legal, color] = pack;
+  const W = w + d, H = h + d, id = "c" + (++uid);
+  style = style ?? (hash(name) % 3);
+  const fs = fit(name, w * 0.84, big ? 10 : Math.max(4.4, w / 9));
+  let art;
+  if (style === 0) art = `<path d="M0 ${d + h * .6} C ${w * .35} ${d + h * .53}, ${w * .7} ${d + h * .67}, ${w} ${d + h * .58} V ${d + h} H0Z" fill="${color}"/>`;
+  else if (style === 1) art = `<rect x="0" y="${d}" width="${w * .09}" height="${h}" fill="${color}"/><rect x="0" y="${d + h * .74}" width="${w}" height="${h * .26}" fill="${color}" opacity=".9"/>`;
+  else art = `<rect x="0" y="${d + h * .66}" width="${w}" height="${h * .34}" fill="${color}"/><rect x="0" y="${d + h * .62}" width="${w}" height="${h * .025}" fill="${color}" opacity=".5"/>`;
+  const tx = style === 1 ? w * .15 : w * .08, ty = d + h * .2;
+  const sub = nameOnly ? "" : `
+    <text x="${tx}" y="${ty + fs * 1.25}" ${FONT} font-weight="700" font-size="${fit(str, w * .8, fs * .9)}" fill="${color}">${esc(str)}</text>
+    <text x="${tx}" y="${ty + fs * 2.15}" ${FONT} font-size="${fit(form, w * .84, fs * .6)}" fill="#59636f">${esc(form)}</text>
+    <text x="${w * .92}" y="${d + h * .95}" text-anchor="end" ${FONT} font-weight="700" font-size="${fs * .62}" fill="#fff">${count} ${form.includes("caps") ? "capsules" : "tablets"}</text>
+    <rect x="${tx}" y="${d + h * .48}" width="${fs * 2.2}" height="${fs * 1.05}" rx=".8" fill="#fff" stroke="#1d2430" stroke-width=".4"/>
+    <text x="${tx + fs * 1.1}" y="${d + h * .48 + fs * .78}" text-anchor="middle" ${FONT} font-size="${fs * .6}" font-weight="700" fill="#1d2430">${legal}</text>`;
+  const side = `<polygon points="${w},${d} ${W},0 ${W},${h} ${w},${H}" fill="#e9ecef"/><polygon points="${w},${d + h * .66} ${W},${h * .66} ${W},${h} ${w},${H}" fill="${color}" opacity=".8"/>
+    <polygon points="${w},${d} ${W},0 ${W},${h} ${w},${H}" fill="#000" opacity=".14"/>`;
+  return `<svg class="med carton" viewBox="0 0 ${W} ${H + 5}" width="${W}" height="${H + 5}">
+  <ellipse cx="${W * .5}" cy="${H + 1}" rx="${W * .56}" ry="3.2" fill="url(#gShadow)"/>
+  <polygon points="0,${d} ${d},0 ${W},0 ${w},${d}" fill="#f7f8f9"/>
   ${side}
   <clipPath id="${id}"><rect x="0" y="${d}" width="${w}" height="${h}"/></clipPath>
-  <g clip-path="url(#${id})"><rect x="0" y="${d}" width="${w}" height="${h}" fill="#fdfdfd"/>${art}</g>
-  <text x="${tx}" y="${ty}" ${FONT} font-weight="700" font-size="${fs}" fill="${dark}" letter-spacing="-.1">${esc(name)}</text>
-  ${str ? `<text x="${tx}" y="${ty + fs * 1.2}" ${FONT} font-weight="600" font-size="${fs * .9}" fill="${color}">${esc(str)}</text>` : ""}
-  <text x="${tx}" y="${ty + fs * (str ? 2.2 : 1.3)}" ${FONT} font-size="${fs * .58}" fill="#6a7380">${big ? "Oral use · 28 tablets" : pick(FORM)}</text>
-  <rect x="${w - fs * 2.6}" y="${d + h * .07}" width="${fs * 2.1}" height="${fs * 1.15}" rx=".8" fill="#fff" stroke="${dark}" stroke-width=".45"/>
-  <text x="${w - fs * 1.55}" y="${d + h * .07 + fs * .85}" text-anchor="middle" ${FONT} font-size="${fs * .62}" font-weight="700" fill="${dark}">${legal}</text>
-  <rect x="0" y="${d}" width="${w}" height="${h}" fill="url(#gFront)"/>
-  <rect x="0" y="${d}" width="${w}" height="${h}" fill="url(#gTopLight)"/>
-  <line x1="0" y1="${d}" x2="${w}" y2="${d}" stroke="#fff" stroke-width=".8" opacity=".9"/>
-  <line x1="${w}" y1="${d}" x2="${w}" y2="${H}" stroke="#000" stroke-width=".4" opacity=".18"/>
+  <g clip-path="url(#${id})"><rect x="0" y="${d}" width="${w}" height="${h}" fill="#fcfcfb"/>${art}
+  <text x="${tx}" y="${ty}" ${FONT} font-weight="700" font-size="${fs}" fill="#1d2430">${esc(name)}</text>${sub}</g>
+  <rect x="0" y="${d}" width="${w}" height="${h}" fill="url(#gFront)"/><rect x="0" y="${d}" width="${w}" height="${h}" fill="url(#gTopShade)"/>
+  <line x1="0" y1="${d}" x2="${w}" y2="${d}" stroke="#fff" stroke-width=".7"/>
   </svg>`;
 }
 
-// Amber glass bottle with ribbed child-resistant cap, dispensing label and tablets showing through
+// Amber dispensing bottle with a white pharmacy label
 function amber() {
-  const w = rint(22, 30), h = rint(46, 60), cap = Math.round(h * .2), sh = cap + 5;
-  const pills = Array.from({ length: 6 }, (_, i) => `<ellipse cx="${w * (.25 + (i % 3) * .25)}" cy="${h - 6 - Math.floor(i / 3) * 5}" rx="${w * .1}" ry="2.2" fill="#2a1203" opacity=".35"/>`).join("");
-  return `<svg class="med" viewBox="0 0 ${w} ${h + 6}" width="${w}" height="${h + 6}">
-  <ellipse cx="${w / 2}" cy="${h + 2}" rx="${w * .56}" ry="3" fill="url(#gShadow)"/>
+  const w = rint(22, 28), h = rint(46, 56), cap = Math.round(h * .2), sh = cap + 4;
+  return `<svg class="med" viewBox="0 0 ${w} ${h + 5}" width="${w}" height="${h + 5}">
+  <ellipse cx="${w / 2}" cy="${h + 1.5}" rx="${w * .56}" ry="2.8" fill="url(#gShadow)"/>
   <path d="M3 ${sh} Q3 ${sh - 3} 6 ${sh - 4} H${w - 6} Q${w - 3} ${sh - 3} ${w - 3} ${sh} L${w - 1} ${sh + 5} V${h - 2} Q${w - 1} ${h} ${w - 4} ${h} H4 Q1 ${h} 1 ${h - 2} V${sh + 5}Z" fill="url(#gAmber)"/>
-  <path d="M3 ${sh} Q3 ${sh - 3} 6 ${sh - 4} H${w - 6} Q${w - 3} ${sh - 3} ${w - 3} ${sh} L${w - 1} ${sh + 5} V${h - 2} Q${w - 1} ${h} ${w - 4} ${h} H4 Q1 ${h} 1 ${h - 2} V${sh + 5}Z" fill="url(#gAmberV)"/>
-  ${pills}
-  <rect x="2" y="${sh + h * .16}" width="${w - 4}" height="${h * .36}" rx=".6" fill="#fbfaf6"/>
-  <rect x="2" y="${sh + h * .16}" width="${w - 4}" height="${h * .36}" fill="url(#gFront)"/>
-  <rect x="3.5" y="${sh + h * .19}" width="${(w - 7) * .55}" height="1.1" fill="#1d5fa8" opacity=".85"/>
-  <rect x="3.5" y="${sh + h * .24}" width="${w - 7}" height="1.4" fill="#222" opacity=".75"/>
-  <rect x="3.5" y="${sh + h * .29}" width="${(w - 7) * .8}" height=".9" fill="#555" opacity=".6"/>
-  <rect x="3.5" y="${sh + h * .33}" width="${(w - 7) * .9}" height=".9" fill="#555" opacity=".6"/>
-  <rect x="3.5" y="${sh + h * .37}" width="${(w - 7) * .6}" height=".9" fill="#555" opacity=".6"/>
-  <rect x="3.5" y="${sh + h * .44}" width="${(w - 7) * .45}" height=".9" fill="#555" opacity=".5"/>
-  <rect x="${w * .18}" y="${sh + 2}" width="${w * .09}" height="${h - sh - 6}" rx="1.5" fill="#fff" opacity=".32"/>
-  <rect x="${w * .74}" y="${sh + 4}" width="${w * .04}" height="${h - sh - 10}" rx="1" fill="#fff" opacity=".15"/>
+  <rect x="2" y="${sh + h * .14}" width="${w - 4}" height="${h * .4}" rx=".6" fill="#fbfaf6"/>
+  <rect x="3.5" y="${sh + h * .17}" width="${(w - 7) * .7}" height="1.3" fill="#1d2430" opacity=".8"/>
+  ${[.23, .28, .33, .38].map((y, i) => `<rect x="3.5" y="${sh + h * y}" width="${(w - 7) * [.9, .75, .85, .5][i]}" height=".8" fill="#555" opacity=".55"/>`).join("")}
+  <rect x="3.5" y="${sh + h * .46}" width="${(w - 7) * .55}" height=".8" fill="#555" opacity=".45"/>
+  <rect x="${w * .18}" y="${sh + 2}" width="${w * .08}" height="${h - sh - 6}" rx="1.5" fill="#fff" opacity=".28"/>
   <rect x="1.5" y="0" width="${w - 3}" height="${cap}" rx="1.6" fill="url(#gCap)"/>
-  ${Array.from({ length: 10 }, (_, i) => `<line x1="${2.6 + i * (w - 5.2) / 9}" y1="1.4" x2="${2.6 + i * (w - 5.2) / 9}" y2="${cap - 1.4}" stroke="#8d939b" stroke-width=".35" opacity=".8"/>`).join("")}
-  <rect x="1.5" y="0" width="${w - 3}" height="1.6" rx=".8" fill="#fff"/>
+  ${Array.from({ length: 9 }, (_, i) => `<line x1="${2.6 + i * (w - 5.2) / 8}" y1="1.4" x2="${2.6 + i * (w - 5.2) / 8}" y2="${cap - 1.4}" stroke="#8d939b" stroke-width=".3"/>`).join("")}
   </svg>`;
 }
 
-// White HDPE tub with coloured screw lid
+// White HDPE tub (e.g. dispensed tablets) with a coloured lid
 function tub() {
-  const w = rint(28, 36), h = rint(32, 42), col = pick(BRAND);
-  return `<svg class="med" viewBox="0 0 ${w} ${h + 6}" width="${w}" height="${h + 6}">
-  <ellipse cx="${w / 2}" cy="${h + 2}" rx="${w * .56}" ry="3" fill="url(#gShadow)"/>
-  <rect x="1" y="8" width="${w - 2}" height="${h - 8}" rx="3.5" fill="url(#gHdpe)"/>
-  <rect x="1" y="${h * .38}" width="${w - 2}" height="${h * .34}" fill="#fff"/>
-  <rect x="1" y="${h * .38}" width="${w - 2}" height="${h * .08}" fill="${col}"/>
-  <rect x="4" y="${h * .52}" width="${w * .55}" height="1.6" fill="#222" opacity=".75"/>
-  <rect x="4" y="${h * .58}" width="${w * .4}" height="1" fill="#666" opacity=".6"/>
-  <rect x="1" y="${h * .38}" width="${w - 2}" height="${h * .34}" fill="url(#gFront)"/>
-  <rect x="0" y="0" width="${w}" height="9" rx="2" fill="${col}"/>
-  ${Array.from({ length: 12 }, (_, i) => `<line x1="${1.5 + i * (w - 3) / 11}" y1="1" x2="${1.5 + i * (w - 3) / 11}" y2="8" stroke="#000" stroke-width=".3" opacity=".25"/>`).join("")}
-  <rect x="0" y="0" width="${w}" height="9" rx="2" fill="url(#gFront)"/>
-  <rect x="${w * .2}" y="10" width="${w * .08}" height="${h - 14}" rx="1" fill="#fff" opacity=".7"/>
+  const w = rint(28, 34), h = rint(32, 40), col = pick(PACKS)[5];
+  return `<svg class="med" viewBox="0 0 ${w} ${h + 5}" width="${w}" height="${h + 5}">
+  <ellipse cx="${w / 2}" cy="${h + 1.5}" rx="${w * .56}" ry="2.8" fill="url(#gShadow)"/>
+  <rect x="1" y="8" width="${w - 2}" height="${h - 8}" rx="3" fill="url(#gHdpe)"/>
+  <rect x="2" y="${h * .4}" width="${w - 4}" height="${h * .34}" fill="#fff"/>
+  <rect x="4" y="${h * .45}" width="${w * .55}" height="1.4" fill="#222" opacity=".7"/>
+  <rect x="4" y="${h * .52}" width="${w * .45}" height=".9" fill="#666" opacity=".55"/>
+  <rect x="0" y="0" width="${w}" height="9" rx="2" fill="${col}"/><rect x="0" y="0" width="${w}" height="9" rx="2" fill="url(#gFront)"/>
   </svg>`;
 }
 
-// Oral solution: amber bottle with white cap and a dosing cup on top
-function liquid() {
-  const w = rint(26, 32), h = rint(56, 66), neck = 16;
-  return `<svg class="med" viewBox="0 0 ${w} ${h + 6}" width="${w}" height="${h + 6}">
-  <ellipse cx="${w / 2}" cy="${h + 2}" rx="${w * .56}" ry="3" fill="url(#gShadow)"/>
-  <path d="M${w * .34} ${neck} V${neck + 4} Q1 ${neck + 9} 1 ${neck + 16} V${h - 2} Q1 ${h} 4 ${h} H${w - 4} Q${w - 1} ${h} ${w - 1} ${h - 2} V${neck + 16} Q${w - 1} ${neck + 9} ${w * .66} ${neck + 4} V${neck}Z" fill="url(#gAmber)"/>
-  <rect x="1" y="${neck + 18}" width="${w - 2}" height="${h * .4}" fill="#fbfaf6"/>
-  <rect x="1" y="${neck + 18}" width="${w - 2}" height="${h * .09}" fill="${pick(BRAND)}"/>
-  <rect x="4" y="${neck + 18 + h * .14}" width="${w * .6}" height="1.4" fill="#222" opacity=".75"/>
-  <rect x="4" y="${neck + 18 + h * .19}" width="${w * .45}" height="1" fill="#555" opacity=".6"/>
-  <rect x="1" y="${neck + 18}" width="${w - 2}" height="${h * .4}" fill="url(#gFront)"/>
-  <rect x="${w * .2}" y="${neck + 10}" width="${w * .08}" height="${h - neck - 14}" rx="1.5" fill="#fff" opacity=".3"/>
-  <path d="M${w * .2} 2 H${w * .8} L${w * .74} ${neck} H${w * .26}Z" fill="#fff" opacity=".88" stroke="#c9cdd2" stroke-width=".5"/>
-  ${[5, 8, 11].map(y => `<line x1="${w * .3}" y1="${y}" x2="${w * .45}" y2="${y}" stroke="#7a828c" stroke-width=".4"/>`).join("")}
+// Bottom-of-tower units: medicines fridge and CD cabinet
+function fridge() {
+  return `<svg class="unit" viewBox="0 0 200 120" preserveAspectRatio="none">
+  <rect x="0" y="0" width="200" height="120" rx="4" fill="#eef1f4" stroke="#c4cad1"/>
+  <rect x="8" y="8" width="184" height="104" rx="2" fill="#dfe9ee"/>
+  ${[40, 72].map(y => `<rect x="10" y="${y}" width="180" height="2" fill="#b8c4cc"/>`).join("")}
+  ${Array.from({ length: 9 }, (_, i) => `<rect x="${16 + i * 19}" y="${18 + (i % 2) * 2}" width="12" height="20" rx="2" fill="${["#ffffff", "#e6eef6", "#f5f5f5"][i % 3]}" stroke="#aab6c0" stroke-width=".6"/><rect x="${16 + i * 19}" y="${30 + (i % 2) * 2}" width="12" height="4" fill="${["#2b6cb0", "#d07b16", "#2e8b57", "#8b2f8f"][i % 4]}"/>`).join("")}
+  ${Array.from({ length: 7 }, (_, i) => `<rect x="${18 + i * 24}" y="50" width="6" height="20" rx="2" fill="${["#ff9a3c", "#3a7bd5", "#7b3fa0"][i % 3]}"/><rect x="${18 + i * 24}" y="48" width="6" height="4" rx="1" fill="#e0e4e8"/>`).join("")}
+  ${Array.from({ length: 6 }, (_, i) => `<rect x="${16 + i * 29}" y="84" width="22" height="20" rx="1.5" fill="#fff" stroke="#b8c4cc" stroke-width=".6"/><rect x="${16 + i * 29}" y="96" width="22" height="5" fill="${["#1d7f6e", "#b83232", "#2b6cb0"][i % 3]}"/>`).join("")}
+  <rect x="8" y="8" width="184" height="104" rx="2" fill="url(#gGlass)"/>
+  <rect x="186" y="30" width="4" height="60" rx="2" fill="#9aa3ac"/>
+  <rect x="70" y="112" width="60" height="6" rx="1" fill="#2a3138"/><text x="100" y="117" text-anchor="middle" ${FONT} font-size="4.6" fill="#7dfc9a">4.6°C</text>
+  <text x="14" y="117" ${FONT} font-size="4.5" fill="#6b7680" font-weight="700">MEDICINES FRIDGE 2–8°C</text>
+  </svg>`;
+}
+function cdCabinet() {
+  return `<svg class="unit" viewBox="0 0 200 120" preserveAspectRatio="none">
+  <rect x="0" y="0" width="200" height="120" rx="3" fill="url(#gSteel)"/>
+  <rect x="6" y="6" width="92" height="108" rx="2" fill="#b4bbc3" stroke="#8a9198"/><rect x="102" y="6" width="92" height="108" rx="2" fill="#b4bbc3" stroke="#8a9198"/>
+  <rect x="6" y="6" width="92" height="108" fill="url(#gFront)"/><rect x="102" y="6" width="92" height="108" fill="url(#gFront)"/>
+  <circle cx="92" cy="60" r="4.5" fill="#d9a520" stroke="#8a6a10"/><rect x="91.3" y="58" width="1.4" height="4" fill="#5a4508"/>
+  <circle cx="108" cy="60" r="4.5" fill="#d9a520" stroke="#8a6a10"/><rect x="107.3" y="58" width="1.4" height="4" fill="#5a4508"/>
+  <rect x="24" y="16" width="56" height="16" rx="2" fill="#fff"/><text x="52" y="27" text-anchor="middle" ${FONT} font-size="8" font-weight="800" fill="#b3261e">CD</text>
+  <rect x="120" y="16" width="56" height="16" rx="2" fill="#fff"/><text x="148" y="27" text-anchor="middle" ${FONT} font-size="6" font-weight="700" fill="#333">KEEP LOCKED</text>
   </svg>`;
 }
 
-// Blister strip leaning against the back of the shelf
-function blister() {
-  const w = rint(30, 38), h = rint(48, 58), cols = 2, rows = 5;
-  let b = "";
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
-    b += `<ellipse cx="${w * (.3 + c * .4)}" cy="${h * (.14 + r * .18)}" rx="${w * .13}" ry="${h * .055}" fill="#fff" opacity=".85"/><ellipse cx="${w * (.28 + c * .4)}" cy="${h * (.13 + r * .18)}" rx="${w * .05}" ry="${h * .018}" fill="#fff"/>`;
-  return `<svg class="med" viewBox="0 0 ${w + 6} ${h + 6}" width="${w + 6}" height="${h + 6}">
-  <ellipse cx="${w / 2 + 4}" cy="${h + 2}" rx="${w * .5}" ry="2.6" fill="url(#gShadow)"/>
-  <g transform="rotate(-7 ${w / 2} ${h})"><rect x="2" y="0" width="${w}" height="${h}" rx="2.5" fill="url(#gFoil)"/>${b}
-  <rect x="2" y="0" width="${w}" height="${h}" rx="2.5" fill="none" stroke="#8b939c" stroke-width=".5"/></g>
-  </svg>`;
-}
-
-// Blue reliever inhaler (pressurised MDI) standing in its actuator
-function inhaler() {
-  return `<svg class="med" viewBox="0 0 30 58" width="30" height="58">
-  <ellipse cx="15" cy="54" rx="15" ry="3" fill="url(#gShadow)"/>
-  <rect x="7" y="0" width="12" height="26" rx="5" fill="url(#gHdpe)"/>
-  <path d="M5 22 H21 V50 Q21 53 18 53 H8 Q5 53 5 50Z" fill="url(#gBlue)"/>
-  <path d="M19 38 H28 Q29.5 38 29.5 40 V49 Q29.5 51 27.5 51 H19Z" fill="url(#gBlue)"/>
-  <rect x="8" y="26" width="3" height="24" rx="1.5" fill="#fff" opacity=".25"/>
-  </svg>`;
-}
-
-const ITEMS = [[carton, 46], [amber, 18], [tub, 11], [liquid, 9], [blister, 9], [inhaler, 7]];
-function randomItem() {
-  let t = Math.random() * 100;
-  for (const [fn, wgt] of ITEMS) { if ((t -= wgt) < 0) return fn === carton ? carton({ w: rint(30, 46), h: rint(38, 58), d: rint(6, 9) }) : fn(); }
-  return carton();
-}
-
-// Two shelving towers either side of the game, each shelf a slow robotic conveyor
+// Dispensary shelving towers: tight alphabetical runs of real packs with shelf-edge labels
 function buildShelves() {
-  ["towerL", "towerR"].forEach((tid, side) => {
+  const sorted = PACKS.slice().sort((a, b) => a[0].localeCompare(b[0]));
+  const per = 5, rows = 5;
+  ["towerL", "towerR", "towerBg"].forEach((tid, t) => {
     const host = $(tid); if (!host) return;
     let html = "";
-    for (let r = 0; r < 7; r++) {
-      let items = "";
-      for (let i = 0; i < 9; i++) items += randomItem();
-      html += `<div class="shelf"><div class="track ${(r + side) % 2 ? "rev" : ""}" style="animation-duration:${rint(120, 190)}s">${items}${items}</div><div class="glass"></div></div>`;
+    for (let r = 0; r < rows; r++) {
+      const start = ((t === 1 ? rows : 0) + r) * per;
+      const run = Array.from({ length: per }, (_, i) => sorted[(start + i) % sorted.length]);
+      let items = "", labels = "";
+      run.forEach(p => {
+        const n = rint(2, 3), w = 38, h = rint(44, 52);
+        for (let k = 0; k < n; k++) items += carton({ w, h, d: 7, pack: p });
+        if (Math.random() < 0.25) items += Math.random() < .6 ? amber() : tub();
+        labels += `<span>${esc(p[0])} ${esc(p[1])}</span>`;
+      });
+      const slow = r === 2 ? `style="animation-duration:${rint(220, 300)}s"` : "";
+      html += `<div class="shelf"><div class="track ${r === 2 ? "drift" : ""}" ${slow}>${items}${r === 2 ? items : ""}</div><div class="edge">${labels}</div></div>`;
     }
-    host.innerHTML = html + `<div class="scanbeam" style="animation-delay:-${side * 4}s"></div>`;
+    html += `<div class="unitrow">${t === 1 ? cdCabinet() : fridge()}</div>`;
+    host.innerHTML = html;
   });
 }
 
-// ---------- bottom strip: dangerous pairs slide together and get crossed out ----------
-const STRIP = [
-  ["Simvastatin", "Amlodipine", "Max simvastatin 20 mg: myopathy risk"],
-  ["Warfarin", "Aspirin", "Bleeding risk"],
-  ["Sildenafil", "GTN spray", "Severe hypotension"],
-  ["Methotrexate", "Trimethoprim", "Bone marrow toxicity"],
-  ["Clarithromycin", "Simvastatin", "Rhabdomyolysis risk"],
-  ["Lithium", "Ibuprofen", "Lithium toxicity"],
-  ["Sertraline", "Tramadol", "Serotonin syndrome"],
-  ["Clopidogrel", "Omeprazole", "Less antiplatelet effect"],
-  ["Allopurinol", "Azathioprine", "Severe myelosuppression"],
-  ["Methadone", "Citalopram", "QT prolongation"]
-];
-function startStrip(el) {
-  if (!el) return;
-  let i = Math.floor(Math.random() * STRIP.length);
-  el.innerHTML = `<div class="st-a"></div><div class="st-x">✖</div><div class="st-b"></div><div class="st-cap"></div>`;
-  const A = el.querySelector(".st-a"), B = el.querySelector(".st-b"), cap = el.querySelector(".st-cap");
-  const cycle = () => {
-    const [a, b, why] = STRIP[i++ % STRIP.length];
-    el.classList.remove("hit"); el.classList.add("reset");
-    A.innerHTML = carton({ w: 40, h: 50, d: 7, name: a, str: "", style: rint(0, 3) });
-    B.innerHTML = carton({ w: 40, h: 50, d: 7, name: b, str: "", style: rint(0, 3) });
-    cap.textContent = `${a} + ${b}: ${why}`;
-    void el.offsetWidth; el.classList.remove("reset");
-    setTimeout(() => el.classList.add("hit"), 1400);
-  };
-  cycle(); setInterval(cycle, 4800);
+// ---------- people (replace emoji patients) ----------
+const SKIN = ["#f6d2b8", "#eec1a0", "#d9a27c", "#b97a55", "#8d5a3b", "#5f3a26"];
+const HAIR = ["#2b1d16", "#4a3224", "#7a4b2a", "#b07a3c", "#d6b46a", "#1c1c1c", "#8a3b1e"];
+const CLOTH = ["#2f5d8a", "#8a3b4b", "#3d7a5a", "#5b4a8a", "#c07a2a", "#2f3a46", "#a35d8a", "#4b7f8f", "#7a6a5a"];
+function personFor(card, mood = "neutral") {
+  const who = (card.who || "") + " " + (card.text || "");
+  const r = seeded(hash(card.id));
+  const old = /\b(Nan|Grandad|Grandma|Doris|Brenda|Margaret|Edna|Ivy|Joan|June|Bert|Arthur|Wilf|Stan|Ron|Frank|Clive|Pat)\b|\b(6[5-9]|7\d|8\d|9\d)\b/.test(who);
+  const pro = /Dr |GP|nurse|Nurse|Ward|ward|team|Team|tutor|Locum|dispenser|Cardiology|Palliative|Hospice|Paediatric|discharge|review|Calculation|Pop quiz/.test(card.who || "");
+  const phone = /phone|Phone/.test(who);
+  return person({ r, old, pro, phone, mood });
 }
+function person({ r = Math.random, old = false, pro = false, phone = false, mood = "neutral" }) {
+  const skin = SKIN[Math.floor(r() * SKIN.length)];
+  const hair = old ? pick(["#cfcfcf", "#e6e6e6", "#b9b9b9"]) : HAIR[Math.floor(r() * HAIR.length)];
+  const cloth = pro ? (r() < .5 ? "#ffffff" : "#3c6fa8") : CLOTH[Math.floor(r() * CLOTH.length)];
+  const style = Math.floor(r() * 6); // 0 short,1 long,2 bun,3 curly,4 receding,5 headscarf
+  const glasses = old ? r() < .7 : r() < .25, beard = !pro && style !== 1 && style !== 5 && r() < .25;
+  const mouth = mood === "happy" ? `<path d="M88 112 Q100 124 112 112" stroke="#6b2b22" stroke-width="3" fill="#7a2f24"/>`
+    : mood === "sad" ? `<path d="M88 118 Q100 108 112 118" stroke="#6b2b22" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    : mood === "shock" ? `<ellipse cx="100" cy="115" rx="6" ry="8" fill="#5a1d18"/>`
+    : `<path d="M90 114 Q100 118 110 114" stroke="#6b2b22" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  const brows = mood === "sad" ? `<path d="M76 80 L90 76 M124 80 L110 76" stroke="${old ? "#9a9a9a" : hair}" stroke-width="3.2" stroke-linecap="round"/>`
+    : mood === "happy" ? `<path d="M76 76 Q83 72 90 75 M110 75 Q117 72 124 76" stroke="${old ? "#9a9a9a" : hair}" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    : `<path d="M77 78 Q83 76 90 77 M110 77 Q117 76 123 78" stroke="${old ? "#9a9a9a" : hair}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  const eyes = mood === "happy" ? `<path d="M78 90 Q84 85 90 90 M110 90 Q116 85 122 90" stroke="#2a1d18" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    : `<ellipse cx="84" cy="90" rx="4" ry="${mood === "shock" ? 5.5 : 4.5}" fill="#2a1d18"/><ellipse cx="116" cy="90" rx="4" ry="${mood === "shock" ? 5.5 : 4.5}" fill="#2a1d18"/><circle cx="85.5" cy="88.5" r="1.3" fill="#fff"/><circle cx="117.5" cy="88.5" r="1.3" fill="#fff"/>`;
+  const hairBack = style === 1 ? `<path d="M58 70 Q56 150 70 168 H130 Q144 150 142 70Z" fill="${hair}"/>` : style === 5 ? `<path d="M52 90 Q50 30 100 26 Q150 30 148 90 L152 170 H48Z" fill="${cloth === "#ffffff" ? "#5b4a8a" : cloth}" opacity=".95"/>` : "";
+  const hairTop = style === 5 ? `<path d="M60 84 Q60 36 100 34 Q140 36 140 84 Q132 54 100 52 Q68 54 60 84Z" fill="${cloth === "#ffffff" ? "#5b4a8a" : cloth}"/><path d="M60 84 Q60 36 100 34 Q140 36 140 84 Q132 54 100 52 Q68 54 60 84Z" fill="url(#gCloth)"/>`
+    : style === 4 ? `<path d="M62 86 Q60 60 70 54 Q74 70 66 92Z M138 86 Q140 60 130 54 Q126 70 134 92Z" fill="${hair}"/>`
+    : style === 3 ? Array.from({ length: 11 }, (_, i) => `<circle cx="${66 + i * 6.8}" cy="${52 + Math.abs(5 - i) * 2.4}" r="11" fill="${hair}"/>`).join("")
+    : style === 2 ? `<path d="M62 84 Q60 40 100 38 Q140 40 138 84 Q130 58 100 56 Q70 58 62 84Z" fill="${hair}"/><circle cx="100" cy="32" r="13" fill="${hair}"/>`
+    : `<path d="M62 84 Q58 40 100 38 Q142 40 138 84 Q134 60 112 56 Q90 66 66 66Z" fill="${hair}"/>`;
+  const coat = pro && cloth === "#ffffff" ? `<path d="M100 150 L88 200 M100 150 L112 200" stroke="#c9ced4" stroke-width="2"/><rect x="118" y="168" width="14" height="18" rx="2" fill="#2b6cb0"/>` : "";
+  const lanyard = pro ? `<path d="M86 146 L100 176 L114 146" stroke="#21a091" stroke-width="3" fill="none"/><rect x="94" y="174" width="12" height="16" rx="2" fill="#fff" stroke="#999" stroke-width=".8"/>` : "";
+  return `<svg class="person" viewBox="0 0 200 200" width="200" height="200">
+  <ellipse cx="100" cy="198" rx="80" ry="8" fill="url(#gShadow)"/>
+  ${hairBack}
+  <path d="M30 200 Q32 150 70 142 Q100 136 130 142 Q168 150 170 200Z" fill="${cloth}"/>
+  <path d="M30 200 Q32 150 70 142 Q100 136 130 142 Q168 150 170 200Z" fill="url(#gCloth)"/>
+  ${coat}${lanyard}
+  <path d="M86 124 H114 V146 Q100 154 86 146Z" fill="${skin}"/><path d="M86 124 H114 V140 Q100 146 86 140Z" fill="#000" opacity=".12"/>
+  <ellipse cx="62" cy="94" rx="7" ry="10" fill="${skin}"/><ellipse cx="138" cy="94" rx="7" ry="10" fill="${skin}"/>
+  <ellipse cx="100" cy="88" rx="38" ry="46" fill="${skin}"/><ellipse cx="100" cy="88" rx="38" ry="46" fill="url(#gFace)"/>
+  ${beard ? `<path d="M64 96 Q66 136 100 138 Q134 136 136 96 Q128 122 100 124 Q72 122 64 96Z" fill="${hair}" opacity=".9"/>` : ""}
+  <ellipse cx="78" cy="104" rx="7" ry="4" fill="#e0786a" opacity="${mood === "happy" ? .35 : .15}"/><ellipse cx="122" cy="104" rx="7" ry="4" fill="#e0786a" opacity="${mood === "happy" ? .35 : .15}"/>
+  ${brows}${eyes}
+  <path d="M100 92 Q96 104 99 106 Q102 107 104 105" stroke="#000" stroke-opacity=".22" stroke-width="2" fill="none" stroke-linecap="round"/>
+  ${mouth}
+  ${old ? `<path d="M80 98 Q84 100 88 98 M112 98 Q116 100 120 98" stroke="#000" stroke-opacity=".15" stroke-width="1.2" fill="none"/>` : ""}
+  ${glasses ? `<g fill="none" stroke="#3a3a3a" stroke-width="2.4"><rect x="72" y="82" width="22" height="16" rx="6"/><rect x="106" y="82" width="22" height="16" rx="6"/><path d="M94 89 H106 M72 88 L64 86 M128 88 L136 86"/></g><rect x="74" y="84" width="6" height="3" rx="1.5" fill="#fff" opacity=".5"/>` : ""}
+  ${hairTop}
+  ${phone ? `<rect x="134" y="70" width="14" height="30" rx="3" fill="#1d2430" transform="rotate(12 141 85)"/><path d="M150 150 Q150 110 140 96" stroke="${skin}" stroke-width="12" stroke-linecap="round" fill="none"/>` : ""}
+  </svg>`;
+}
+
+// ---------- interaction watch: serious pairs, shown at the side, never repeating ----------
+const WATCH = [
+  [["Simvastatin", "40 mg"], ["Amlodipine", "5 mg"], "Simvastatin above 20 mg with amlodipine: myopathy risk"],
+  [["Warfarin", "1 mg"], ["Aspirin", "75 mg"], "Warfarin + aspirin: major bleeding risk"],
+  [["Sildenafil", "50 mg"], ["GTN spray", "400 mcg"], "PDE5 inhibitor + nitrate: severe hypotension"],
+  [["Methotrexate", "2.5 mg"], ["Trimethoprim", "200 mg"], "Methotrexate + trimethoprim: bone marrow suppression"],
+  [["Simvastatin", "40 mg"], ["Clarithromycin", "500 mg"], "Simvastatin + clarithromycin: rhabdomyolysis"],
+  [["Lithium", "400 mg"], ["Ibuprofen", "400 mg"], "Lithium + NSAID: lithium toxicity"],
+  [["Sertraline", "50 mg"], ["Tramadol", "50 mg"], "SSRI + tramadol: serotonin syndrome, seizures"],
+  [["Clopidogrel", "75 mg"], ["Omeprazole", "20 mg"], "Clopidogrel + omeprazole: reduced antiplatelet effect"],
+  [["Allopurinol", "100 mg"], ["Azathioprine", "50 mg"], "Allopurinol + azathioprine: severe myelosuppression"],
+  [["Methadone", "1 mg/mL"], ["Citalopram", "20 mg"], "Methadone + citalopram: QT prolongation"],
+  [["Dabigatran", "150 mg"], ["Dronedarone", "400 mg"], "Dabigatran + dronedarone: contraindicated"],
+  [["Morphine", "10 mg"], ["Pregabalin", "75 mg"], "Opioid + gabapentinoid: respiratory depression"],
+  [["Rifampicin", "300 mg"], ["Combined pill", ""], "Rifampicin + combined pill: contraceptive failure"],
+  [["Ciprofloxacin", "500 mg"], ["Tizanidine", "2 mg"], "Ciprofloxacin + tizanidine: contraindicated"],
+  [["Colchicine", "500 mcg"], ["Clarithromycin", "500 mg"], "Colchicine + clarithromycin: fatal toxicity reported"],
+  [["Ramipril", "5 mg"], ["Sacubitril/valsartan", ""], "ACE inhibitor + sacubitril: angioedema, 36 h washout"],
+  [["Spironolactone", "25 mg"], ["Trimethoprim", "200 mg"], "Spironolactone + trimethoprim: hyperkalaemia"],
+  [["Itraconazole", "100 mg"], ["Simvastatin", "40 mg"], "Itraconazole + simvastatin: contraindicated"]
+];
+const WKEY = "scriptHappens.watchIdx";
+let watchEls = [], watchTimer = 0;
+function watchPack([name, str], color) { return carton({ w: 44, h: 54, d: 7, pack: [name, str, "", 0, "", color], nameOnly: !str, style: 2 }); }
+function nextWatch(el, avoid = []) {
+  let idx = 0; try { idx = parseInt(localStorage.getItem(WKEY), 10) || 0; } catch {}
+  let tries = 0, item;
+  do { item = WATCH[idx % WATCH.length]; idx++; tries++; } while (tries < WATCH.length && avoid.some(a => (item[0][0] + " " + item[1][0]).toLowerCase().includes(String(a).toLowerCase())));
+  try { localStorage.setItem(WKEY, idx); } catch {}
+  const [a, b, why] = item;
+  el.classList.remove("hit"); el.classList.add("reset");
+  el.querySelector(".st-a").innerHTML = watchPack(a, "#3a6ea5");
+  el.querySelector(".st-b").innerHTML = watchPack(b, "#a3324a");
+  el.querySelector(".st-cap").textContent = why;
+  void el.offsetWidth; el.classList.remove("reset");
+  setTimeout(() => el.classList.add("hit"), 900);
+}
+function startWatch(el) {
+  if (!el) return;
+  el.innerHTML = `<div class="st-title">⚠️ Interaction watch</div><div class="st-a"></div><div class="st-x">✖</div><div class="st-b"></div><div class="st-cap"></div>`;
+  watchEls.push(el); nextWatch(el);
+}
+// Cycle every 9 s; pass the current card's drug words so the watch never hints at the answer
+function cycleWatch(avoid) { watchEls.forEach(el => el.offsetParent && nextWatch(el, avoid)); }
 
 // ---------- in-game interaction FX ----------
 let cur = null;
+function bigPack(name) { return carton({ w: 60, h: 76, d: 10, pack: [name, "", "", 0, "", "#4a6fa5"], big: true, nameOnly: true, style: hash(name) % 3 }); }
 function pairStart(card) {
   const ix = $("ix");
   if (!card.pair) { ix.className = "ix"; cur = null; return; }
   const [a, b, danger] = card.pair;
   cur = { danger };
-  $("ixA").innerHTML = carton({ w: 64, h: 84, d: 12, name: a, str: "", big: true, style: rint(0, 3) });
-  $("ixB").innerHTML = carton({ w: 64, h: 84, d: 12, name: b, str: "", big: true, style: rint(0, 3) });
+  $("ixA").innerHTML = bigPack(a); $("ixB").innerHTML = bigPack(b);
   ix.className = "ix on";
   pairProgress(0);
 }
 function pairProgress(p) {
   if (!cur) return;
-  const gap = 46 - 30 * Math.min(1, p);
-  $("ixA").style.left = `calc(${50 - gap}% - 38px)`;
-  $("ixB").style.left = `calc(${50 + gap}% - 38px)`;
+  const gap = 40 - 26 * Math.min(1, p);
+  $("ixA").style.left = `calc(${50 - gap}% - 35px)`;
+  $("ixB").style.left = `calc(${50 + gap}% - 35px)`;
   $("ix").classList.toggle("tense", p > 0.6);
 }
 function speakNo() {
@@ -235,7 +291,7 @@ function pairResolve(right) {
   const ix = $("ix"), A = $("ixA"), B = $("ixB"), msg = $("ixMsg");
   ix.classList.remove("tense");
   if (cur.danger && !right) {
-    A.style.left = "calc(50% - 64px)"; B.style.left = "calc(50% - 12px)";
+    A.style.left = "calc(50% - 62px)"; B.style.left = "calc(50% - 8px)";
     setTimeout(() => {
       ix.classList.add("boom"); msg.textContent = "";
       const n = $("nooo"); n.classList.remove("show"); void n.offsetWidth; n.classList.add("show");
@@ -244,19 +300,20 @@ function pairResolve(right) {
     }, 260);
   } else if (cur.danger && right) {
     ix.classList.add("shield"); msg.textContent = "🛡️ Interaction blocked. Phew!";
-    A.style.left = "calc(2% - 10px)"; B.style.left = "calc(98% - 66px)";
+    A.style.left = "calc(6% - 6px)"; B.style.left = "calc(94% - 64px)";
   } else if (!cur.danger && right) {
-    A.style.left = "calc(50% - 70px)"; B.style.left = "calc(50% - 6px)";
+    A.style.left = "calc(50% - 66px)"; B.style.left = "calc(50% - 4px)";
     ix.classList.add("hug"); msg.textContent = "🤝 Safe together";
   } else {
     ix.classList.add("shield"); msg.textContent = "🤷 False alarm: these two are fine";
-    A.style.left = "calc(2% - 10px)"; B.style.left = "calc(98% - 66px)";
+    A.style.left = "calc(6% - 6px)"; B.style.left = "calc(94% - 64px)";
   }
 }
 function pairClear() { const ix = $("ix"); if (ix) ix.className = "ix"; const m = $("ixMsg"); if (m) m.textContent = ""; cur = null; }
 
 document.body.insertAdjacentHTML("afterbegin", DEFS);
 buildShelves();
-document.querySelectorAll(".ixstrip").forEach(startStrip);
-window.FX = { pairStart, pairProgress, pairResolve, pairClear, carton };
+document.querySelectorAll(".ixstrip").forEach(startWatch);
+watchTimer = setInterval(() => cycleWatch(window.__watchAvoid || []), 9000);
+window.FX = { pairStart, pairProgress, pairResolve, pairClear, carton, personFor, cycleWatch };
 })();

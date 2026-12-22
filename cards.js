@@ -7,7 +7,7 @@ window.CARDS = [
   { id: "mtx-daily", cat: "Clinical", lvl: 1, emoji: "🩺", who: "Dr Scrawl, GP (writes like a spider fell in ink)",
     text: "Methotrexate 10 mg DAILY for rheumatoid arthritis. 'Urgent pls, patient waiting.'",
     ok: "Query it: it's weekly", no: "Dispense: it's a low dose",
-    pearl: "Methotrexate for RA/psoriasis is taken ONCE A WEEKLY, on the same day. Daily dosing has caused fatal toxicity. Folic acid is given on a different day.", roast: "That's 70 mg a week. The patient's bone marrow has left the chat 🦴" },
+    pearl: "Methotrexate for RA/psoriasis is taken ONCE WEEKLY, on the same day. Daily dosing has caused fatal toxicity. Folic acid is given on a different day.", roast: "That's 70 mg a week. The patient's bone marrow has left the chat 🦴" },
   { id: "simva-clari", cat: "Interactions", lvl: 2, pair: ["Simvastatin", "Clarithromycin", true], emoji: "💪", who: "Gary, 52, 'basically a gym legend'",
     text: "On simvastatin 40 mg. Just got clarithromycin for a chest infection. Wants to 'smash both and get back to leg day'.",
     ok: "Pause simvastatin during the course", no: "Fine: just space the doses apart",

@@ -23,7 +23,8 @@ const rnd = (seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return 
 const shuffle = (arr, r = Math.random) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const todayNo = () => { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 86400000) + 1; };
-const show = id => { document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); $(id).classList.add("active"); };
+let confId = 0;
+const show = id => { confId++; const cv = document.getElementById("confetti"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); $(id).classList.add("active"); };
 
 // ---------- sound ----------
 let ac;
@@ -122,7 +123,8 @@ function nextCard() {
   const { c, flip } = S.deck[S.i];
   S.cur = { c, flip, left: flip ? c.no : c.ok, right: flip ? c.ok : c.no, correctSide: flip ? "R" : "L" };
   $("cardCat").textContent = c.cat;
-  $("cardEmoji").textContent = c.emoji;
+  $("cardEmoji").innerHTML = window.FX ? FX.personFor(c) : c.emoji;
+  window.__watchAvoid = [...(c.pair ? c.pair.slice(0, 2) : []), ...(c.text + " " + c.who).split(/[^A-Za-z]+/).filter(w => w.length > 4)];
   $("cardWho").textContent = c.who;
   $("cardText").textContent = c.text;
   $("optL").textContent = S.cur.left; $("optR").textContent = S.cur.right;
@@ -133,7 +135,7 @@ function nextCard() {
   $("reactSay").classList.remove("show");
   const pe = $("cardEmoji"); pe.className = "p-emoji"; void pe.offsetWidth; pe.classList.add("walk");
   window.FX && FX.pairStart(c);
-  if (c.pair) $("cardCat").textContent = c.pair[2] ? "⚠️ Interaction?" : "🤔 Interaction?";
+  if (c.pair) $("cardCat").textContent = "⚠️ Interaction?";
   setPip("");
   $("qPeople").textContent = "🧍"; S.crowd = 1; card.style.transform = ""; card.style.opacity = "";
   void card.offsetWidth; card.classList.add("enter");
@@ -148,9 +150,9 @@ function nextCard() {
   renderHud();
 }
 
-function startTimer() {
+function startTimer(resume) {
   clearInterval(S.timer);
-  const bar = $("timerBar"); const t0 = performance.now(); const total = S.tMax * 1000;
+  const bar = $("timerBar"), total = S.tMax * 1000, startLeft = resume ? S.tLeft * 1000 : total, t0 = performance.now() - (total - startLeft);
   let lastSec = S.tMax;
   S.timer = setInterval(() => {
     const left = Math.max(0, total - (performance.now() - t0));
@@ -210,6 +212,7 @@ function choose(side) {
   $("reactSay").textContent = right ? pick(HAPPY) : side ? pick(SAD) : "'Hello?? I've been waiting AGES' 😤";
   const rs = $("reactSay"); rs.classList.remove("show"); void rs.offsetWidth; rs.classList.add("show");
   const pe = $("cardEmoji"); pe.className = "p-emoji"; void pe.offsetWidth; pe.classList.add(right ? "happy" : "cross");
+  if (window.FX) { pe.innerHTML = FX.personFor(c, right ? "happy" : c.pair && c.pair[2] ? "shock" : "sad"); FX.cycleWatch(window.__watchAvoid || []); }
   setPip(right ? "jump" : "sad");
   if (window.FX && c.pair) { FX.pairResolve(right); if (!right && c.pair[2]) setTimeout(() => setPip("scream"), 260); }
   $("reactEmoji").textContent = right ? pick(["😍", "🥳", "🙌", "😎", "💚"]) : side ? pick(["💀", "😵", "🚑", "🤦", "😱"]) : "🐌";
@@ -394,8 +397,9 @@ function confetti() {
   const cv = $("confetti"), ctx = cv.getContext("2d");
   cv.width = innerWidth; cv.height = innerHeight;
   const bits = Array.from({ length: 70 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.5, vx: (Math.random() - 0.5) * 4, vy: 2 + Math.random() * 4, r: Math.random() * 6, e: pick(["💊", "🎉", "⭐", "🟩", "🧪"]), s: 14 + Math.random() * 12 }));
-  let f = 0;
+  let f = 0; const tok = confId;
   (function draw() {
+    if (tok !== confId) return;
     ctx.clearRect(0, 0, cv.width, cv.height);
     bits.forEach(b => { b.x += b.vx; b.y += b.vy; b.vy += 0.05; ctx.font = b.s + "px serif"; ctx.fillText(b.e, b.x, b.y); });
     if (++f < 150) requestAnimationFrame(draw); else ctx.clearRect(0, 0, cv.width, cv.height);
@@ -431,7 +435,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowRight") choose("R");
 });
 // pause timer when tab hidden: count it as a quit to keep things fair and simple
-document.addEventListener("visibilitychange", () => { if (document.hidden && S && !S.locked && $("game").classList.contains("active")) { clearInterval(S.timer); S.paused = true; } else if (!document.hidden && S && S.paused) { S.paused = false; startTimer(); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden && S && !S.locked && $("game").classList.contains("active")) { clearInterval(S.timer); S.paused = true; } else if (!document.hidden && S && S.paused) { S.paused = false; startTimer(true); } });
 
 // ---------- scene: shelves, parallax, Pip ----------
 (function scene() {
