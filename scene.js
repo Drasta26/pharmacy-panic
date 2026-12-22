@@ -63,9 +63,9 @@ function carton({ w = 46, h = 60, d = 9, pack = pick(PACKS), big = false, nameOn
   const sub = nameOnly ? "" : `
     <text x="${tx}" y="${ty + fs * 1.25}" ${FONT} font-weight="700" font-size="${fit(str, w * .8, fs * .9)}" fill="${color}">${esc(str)}</text>
     <text x="${tx}" y="${ty + fs * 2.15}" ${FONT} font-size="${fit(form, w * .84, fs * .6)}" fill="#59636f">${esc(form)}</text>
-    <text x="${w * .92}" y="${d + h * .95}" text-anchor="end" ${FONT} font-weight="700" font-size="${fs * .62}" fill="#fff">${count} ${form.includes("caps") ? "capsules" : "tablets"}</text>
+    <text x="${w * .92}" y="${d + h * .95}" text-anchor="end" ${FONT} font-weight="700" font-size="${fs * .62}" fill="#fff">${count ? `${count} ${form.includes("caps") ? "capsules" : "tablets"}` : ""}</text>${legal ? `
     <rect x="${tx}" y="${d + h * .48}" width="${fs * 2.2}" height="${fs * 1.05}" rx=".8" fill="#fff" stroke="#1d2430" stroke-width=".4"/>
-    <text x="${tx + fs * 1.1}" y="${d + h * .48 + fs * .78}" text-anchor="middle" ${FONT} font-size="${fs * .6}" font-weight="700" fill="#1d2430">${legal}</text>`;
+    <text x="${tx + fs * 1.1}" y="${d + h * .48 + fs * .78}" text-anchor="middle" ${FONT} font-size="${fs * .6}" font-weight="700" fill="#1d2430">${legal}</text>` : ""}`;
   const side = `<polygon points="${w},${d} ${W},0 ${W},${h} ${w},${H}" fill="#e9ecef"/><polygon points="${w},${d + h * .66} ${W},${h * .66} ${W},${h} ${w},${H}" fill="${color}" opacity=".8"/>
     <polygon points="${w},${d} ${W},0 ${W},${h} ${w},${H}" fill="#000" opacity=".14"/>`;
   return `<svg class="med carton" viewBox="0 0 ${W} ${H + 5}" width="${W}" height="${H + 5}">
@@ -163,6 +163,8 @@ function personFor(card, mood = "neutral") {
   const old = /\b(Nan|Grandad|Grandma|Doris|Brenda|Margaret|Edna|Ivy|Joan|June|Bert|Arthur|Wilf|Stan|Ron|Frank|Clive|Pat)\b|\b(6[5-9]|7\d|8\d|9\d)\b/.test(who);
   const pro = /Dr |GP|nurse|Nurse|Ward|ward|team|Team|tutor|Locum|dispenser|Cardiology|Palliative|Hospice|Paediatric|discharge|review|Calculation|Pop quiz/.test(card.who || "");
   const phone = /phone|Phone/.test(who);
+  const MALE = /^(Jordan|Tom|Steve|Kev|Ali|Derek|Raj|Sam|Graham|Bob|Arthur|Daniel|Guy|A man|Clive|Ken|Ryan|Paul|Dad|Worried dad|Grandad|Owen|Mo|Marcus|Harry|Andy|Wilf|Leon|Dan|Locum Larry)\b/, FEMALE = /^(Fatima|Margaret|Linda|Becky|Chloe|Leanne|Tired mum|Mum|June|Ellie|Mia|Woman|Nadia|Joan|Zoe|Grace|Ava|Sue|Sophie|Kate|Daughter|Ivy|Aisha)\b/;
+  if (MALE.test(who) || FEMALE.test(who)) return person({ r, old, pro, phone, mood, masc: MALE.test(who), fem: FEMALE.test(who) });
   const masc = /\b(he|his|him|man|dad|Dad|Grandad|husband|boy|son)\b/.test(who) && !/\b(she|her|mum|Mum|woman|Nan|wife)\b/.test(who);
   const fem = !masc && /\b(she|her|mum|Mum|woman|Nan|wife|girl|daughter)\b/.test(who);
   return person({ r, old, pro, phone, mood, masc, fem });

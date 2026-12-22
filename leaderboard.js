@@ -73,9 +73,9 @@ async function flushPending() {
 function toastLB(msg) { const b = $("btnPost"); if (b) { b.textContent = msg; b.disabled = true; } }
 
 async function onPost() {
-  const S = window.__game.state; if (!S || S.mode === "practice") return;
+  const S = window.__game.state; if (!S || S.mode === "practice" || S.replay) return;
   if (!enabled) { openBoard(S.mode); return; }
-  const entry = { mode: S.mode, day: window.__game.todayNo(), score: S.score, right: S.right, name: localStorage.getItem("scriptHappens.name") || "" };
+  const entry = { mode: S.mode, day: S.day || window.__game.todayNo(), score: S.score, right: S.right, name: localStorage.getItem("scriptHappens.name") || "" };
   if (user && entry.name) { toastLB((await postScore(entry)) ? "Score posted!" : "Couldn't post, try again"); return; }
   $("lbModal").classList.add("show");
   $("lbName").value = entry.name;
@@ -104,7 +104,7 @@ new MutationObserver(() => {
   if ($("result").classList.contains("active")) {
     const b = $("btnPost"), S = window.__game.state;
     b.disabled = false; b.textContent = "Post to leaderboard (optional)";
-    b.style.display = S && S.mode !== "practice" ? "" : "none";
+    b.style.display = S && S.mode !== "practice" && !S.replay ? "" : "none";
   }
 }).observe($("result"), { attributes: true, attributeFilter: ["class"] });
 init();

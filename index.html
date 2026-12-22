@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Script Happens 💊 The pharmacy game</title>
-<meta name="claude:search" content="A warm, illustrated swipe card game for pharmacy students and pharmacists set in a cosy pharmacy with parallax shelves and a pill mascot. Patients come to the counter with a speech bubble; swipe or tap to dispense, query or refer, then learn a short teaching pearl. Daily shift with a shareable emoji grid, endless rush mode with combos and ranks, and a no-timer practice mode. Similar to Reigns-style swipe games and Wordle-style daily puzzles.">
-<meta name="description" content="Script Happens: a funny swipe game for pharmacy students, pre-regs and pharmacists. Save patients, dodge the GPhC, survive the shift.">
+<meta name="claude:search" content="A warm, illustrated game for pharmacy students and pharmacists. Patients bring prescriptions to the counter; tap the two things that clash and pick the fix, or hand it out if it is safe. Daily shift with a shareable grid, a timed Rush Hour with power-ups, practice by topic and an album of patients.">
+<meta name="description" content="Script Happens: a funny pharmacy game. Check the script, spot the clash, save the patient. For students, trainees and pharmacists.">
 <meta property="og:title" content="Script Happens 💊 Can you survive the shift?">
-<meta property="og:description" content="Swipe to dispense or query. Funny, fast, and secretly educational. Built for pharmacy people.">
+<meta property="og:description" content="Check the script. Spot the clash. Save the patient. Ten a day, for pharmacy people.">
 <meta name="theme-color" content="#fff3e2">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💊</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,7 +46,7 @@
     </div>
     <div id="challenge" class="challenge"></div>
     <div class="menu">
-      <button class="big primary" id="btnDaily"><span class="ico"><svg class="i"><use href="#i-cal"/></svg></span><span class="lbl">Daily Shift<small id="dailyLabel"></small></span></button>
+      <button class="big primary" id="btnDaily"><span class="ico"><svg class="i"><use href="#i-cal"/></svg></span><span class="lbl">Daily Shift<small id="dailyLabel"></small></span><span class="week" id="week" aria-label="Daily streak"></span></button>
       <button class="big hot" id="btnRush"><span class="ico"><svg class="i"><use href="#i-clock"/></svg></span><span class="lbl">Rush Hour<small id="rushLabel"></small></span></button>
       <div class="minirow">
         <button class="tile" id="btnPractice"><span><svg class="i"><use href="#i-book"/></svg></span>Practice</button>
@@ -74,6 +74,7 @@
       <div class="phoneshelf" id="stageShelves" aria-hidden="true"></div>
       <button class="patient" id="patient" aria-label="Patient"><span class="p-emoji" id="face"></span></button>
       <div class="bubble" id="say"></div>
+      <div class="queue" id="queue" aria-hidden="true"></div>
       <div class="ix" id="ix"><div class="ix-pack" id="ixA"></div><div class="ix-pack" id="ixB"></div><div class="ix-boom"></div><div class="ix-wall"></div><div class="ix-msg" id="ixMsg"></div></div>
     </div>
     <div class="desk">
