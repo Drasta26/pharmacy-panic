@@ -49,9 +49,9 @@ async function fetchBoard() {
   if (tab === "daily") q = q.eq("day", day);
   const { data, error } = await q;
   if (error) { body.innerHTML = `<p class="tag">Couldn't load the leaderboard. Try again later.</p>`; return; }
-  if (!data.length) { body.innerHTML = `<p class="tag">No scores yet. Be the first! 🥇</p>`; return; }
+  if (!data.length) { body.innerHTML = `<p class="tag">No scores yet. Be the first!</p>`; return; }
   body.innerHTML = `<ol class="lb">` + data.map((r, i) =>
-    `<li><span class="pos">${["🥇", "🥈", "🥉"][i] || i + 1}</span><span class="nm">${esc(r.name)}</span><span class="sc">${tab === "daily" ? esc(r.right_count) + "/10 · " : ""}${Number(r.score).toLocaleString()}</span></li>`).join("") + `</ol>`;
+    `<li><span class="pos">${i + 1}</span><span class="nm">${esc(r.name)}</span><span class="sc">${tab === "daily" ? esc(r.right_count) + "/10 · " : ""}${Number(r.score).toLocaleString()}</span></li>`).join("") + `</ol>`;
 }
 
 function openBoard(t) {
@@ -68,7 +68,7 @@ async function postScore(entry) {
 async function flushPending() {
   let p; try { p = JSON.parse(localStorage.getItem(PENDING)); } catch {}
   if (!p) return;
-  if (await postScore(p)) { localStorage.removeItem(PENDING); toastLB("🏆 Score posted!"); }
+  if (await postScore(p)) { localStorage.removeItem(PENDING); toastLB("Score posted!"); }
 }
 function toastLB(msg) { const b = $("btnPost"); if (b) { b.textContent = msg; b.disabled = true; } }
 
@@ -76,7 +76,7 @@ async function onPost() {
   const S = window.__game.state; if (!S || S.mode === "practice") return;
   if (!enabled) { openBoard(S.mode); return; }
   const entry = { mode: S.mode, day: window.__game.todayNo(), score: S.score, right: S.right, name: localStorage.getItem("scriptHappens.name") || "" };
-  if (user && entry.name) { toastLB((await postScore(entry)) ? "🏆 Score posted!" : "Couldn't post, try again"); return; }
+  if (user && entry.name) { toastLB((await postScore(entry)) ? "Score posted!" : "Couldn't post, try again"); return; }
   $("lbModal").classList.add("show");
   $("lbName").value = entry.name;
   $("lbForm").onsubmit = async e => {
@@ -84,11 +84,11 @@ async function onPost() {
     entry.name = $("lbName").value.trim().slice(0, 20);
     if (entry.name.length < 2) return;
     localStorage.setItem("scriptHappens.name", entry.name);
-    if (user) { $("lbModal").classList.remove("show"); toastLB((await postScore(entry)) ? "🏆 Score posted!" : "Couldn't post, try again"); return; }
+    if (user) { $("lbModal").classList.remove("show"); toastLB((await postScore(entry)) ? "Score posted!" : "Couldn't post, try again"); return; }
     const email = $("lbEmail").value.trim();
     localStorage.setItem(PENDING, JSON.stringify(entry));
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split("#")[0], data: { name: entry.name } } });
-    $("lbMsg").textContent = error ? "Couldn't send the link. Check the email and try again." : "📧 Check your inbox for a sign-in link. Your score posts automatically after you sign in.";
+    $("lbMsg").textContent = error ? "Couldn't send the link. Check the email and try again." : "Check your inbox for a sign-in link. Your score posts automatically after you sign in.";
   };
 }
 
@@ -103,7 +103,7 @@ $("lbEmailRow").style.display = "";
 new MutationObserver(() => {
   if ($("result").classList.contains("active")) {
     const b = $("btnPost"), S = window.__game.state;
-    b.disabled = false; b.textContent = "🏆 Post to leaderboard (optional)";
+    b.disabled = false; b.textContent = "Post to leaderboard (optional)";
     b.style.display = S && S.mode !== "practice" ? "" : "none";
   }
 }).observe($("result"), { attributes: true, attributeFilter: ["class"] });

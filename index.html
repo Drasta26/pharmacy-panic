@@ -15,12 +15,14 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M8.5 15l2.3 2.2 4.5-4.6"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 8.5V13l3 2M9.5 2.5h5"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 4.6 6.8 4 3.5 4.3v14.4c3.300-.3 6.500.3 8.500 2.200 2-1.900 5.200-2.500 8.500-2.200V4.300C17.200 4 14 4.600 12 6.500zM12 6.500v14"/></symbol><symbol id="i-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 3.500h9V10a4.500 4.500 0 0 1-9 0zM7.500 5.500h-4c0 3.500 1.500 5 4.200 5.300M16.500 5.500h4c0 3.500-1.500 5-4.200 5.300M12 14.500v4M8 20.500h8"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.500h16M6.500 17v-5M12 17V5.500M17.500 17V9"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol><symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol><symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.500M7.500 7.500L12 3l4.500 4.500M5 12.500v7h14v-7"/></symbol><symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 12a7.500 7.500 0 1 1-2.500-5.600M17.500 2.500v4.200h-4.200"/></symbol><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5.500v-5.500h-5V20H4z"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 12.500l5 5 10-11"/></symbol></svg>
 
 <!-- Illustrated pharmacy backdrop (parallax layers) -->
 <div class="scene" id="scene" aria-hidden="true">
   <div class="layer l-wall"></div>
   <div class="layer tower left" id="towerL"></div>
   <div class="layer tower right" id="towerR"></div>
+  <div class="worktop"></div>
 </div>
 
 <div id="app">
@@ -34,95 +36,49 @@
       </div>
       <div class="open-tag">OPEN</div>
     </div>
-
     <div class="pip-wrap" id="pipHome">
       <div class="pip" data-pip>
         <div class="pip-top"></div><div class="pip-bot"></div>
         <div class="eyes"><i><b></b></i><i><b></b></i></div>
         <div class="mouth"></div>
       </div>
-      <div class="pip-bubble" id="pipSay">Hi, I'm Pip! 💊 Tap me for a joke.</div>
+      <div class="pip-bubble" id="pipSay"></div>
     </div>
-
     <div id="challenge" class="challenge"></div>
-    <div id="streakBox" class="streak"></div>
-
     <div class="menu">
-      <button class="big primary" id="btnDaily"><span class="ico">📅</span><span class="lbl">Daily Shift<small id="dailyLabel"></small></span></button>
-      <button class="big hot" id="btnRush"><span class="ico">🔥</span><span class="lbl">Rush Hour<small>endless · 3 strikes</small></span></button>
+      <button class="big primary" id="btnDaily"><span class="ico"><svg class="i"><use href="#i-cal"/></svg></span><span class="lbl">Daily Shift<small id="dailyLabel"></small></span></button>
+      <button class="big hot" id="btnRush"><span class="ico"><svg class="i"><use href="#i-clock"/></svg></span><span class="lbl">Rush Hour<small id="rushLabel"></small></span></button>
       <div class="minirow">
-        <button class="tile" id="btnPractice"><span>📚</span>Practice</button>
-        <button class="tile" id="btnLeader"><span>🏆</span>Leaderboard</button>
-        <button class="tile" id="btnStats"><span>📊</span>My stats</button>
+        <button class="tile" id="btnPractice"><span><svg class="i"><use href="#i-book"/></svg></span>Practice</button>
+        <button class="tile" id="btnLeader"><span><svg class="i"><use href="#i-cup"/></svg></span>Leaderboard</button>
+        <button class="tile" id="btnStats"><span><svg class="i"><use href="#i-chart"/></svg></span>My stats</button>
         <div class="topics" id="topics"></div>
       </div>
     </div>
-
     <button class="career" id="career" aria-label="My career level"></button>
-    <p class="how1" id="howTo"><b>How to play:</b> swipe or tap to answer each patient. Be quick, build 🔥 combos, learn a 💡 pearl every card.</p>
-    <div class="ixstrip" aria-label="Dangerous drug pairs"></div>
+    <div class="ixstrip" aria-label="Interaction watch"></div>
     <p class="disclaimer">For education and fun. UK practice. Always check the current BNF, SmPC and local guidance.</p>
     <div class="phoneshelf" id="homeShelf" aria-hidden="true"></div>
   </section>
 
   <!-- GAME -->
   <section id="game" class="screen">
-    <div class="hud">
-      <div class="chip-hud" id="clock">9:00 AM</div>
-      <div class="chip-hud lives" id="lives"></div>
-      <div class="chip-hud score"><span id="score">0</span><em id="combo"></em></div>
+    <div class="topbar">
+      <button class="tb" id="btnQuit" aria-label="Quit shift"><svg class="i"><use href="#i-x"/></svg></button>
+      <div class="prog" id="prog"></div>
+      <div class="score"><b id="score">0</b><em id="combo"></em></div>
+      <button class="tb" id="btnMute" aria-label="Sound"></button>
     </div>
-    <div class="queue">
-      <div class="q-track"><div id="timerBar"></div></div>
-      <div class="q-people" id="qPeople"></div>
-      <span id="timerNum"></span>
-    </div>
-    <div class="chaos" id="chaos"></div>
-
-    <div class="deck" id="deck">
-      <div class="card" id="card">
-        <div class="stamp left" id="stampL"></div>
-        <div class="stamp right" id="stampR"></div>
-        <div class="card-top"><span class="cat" id="cardCat"></span></div>
-        <div class="who" id="cardWho"></div>
-        <div class="text" id="cardText"></div>
-        <div class="choices">
-          <button class="choice" id="optL"></button>
-          <button class="choice" id="optR"></button>
-        </div>
-        <div class="hint">swipe ← or →</div>
-      </div>
-    </div>
-
-    <div class="stage">
+    <div class="timer" id="timer"><i id="timerBar"></i></div>
+    <div class="band">
       <div class="phoneshelf" id="stageShelves" aria-hidden="true"></div>
-      <div class="ix" id="ix"><div class="ix-pack" id="ixA"></div><div class="ix-pack" id="ixB"></div><div class="ix-spark">⚡</div><div class="ix-boom">💥</div><div class="ix-wall"></div><div class="ix-msg" id="ixMsg"></div></div>
-      <div class="patient" id="patient">
-        <div class="p-emoji" id="cardEmoji"></div>
-        <div class="react" id="react"><span class="r-badge" id="reactEmoji"></span><span class="r-pts" id="reactPts"></span></div>
-      </div>
-      <div class="r-say" id="reactSay"></div>
-      <div class="pip mini-pip" data-pip id="pipGame">
-        <div class="pip-top"></div><div class="pip-bot"></div>
-        <div class="eyes"><i><b></b></i><i><b></b></i></div>
-        <div class="mouth"></div>
-      </div>
+      <button class="patient" id="patient" aria-label="Patient"><span class="p-emoji" id="face"></span></button>
+      <div class="bubble" id="say"></div>
+      <div class="ix" id="ix"><div class="ix-pack" id="ixA"></div><div class="ix-pack" id="ixB"></div><div class="ix-boom"></div><div class="ix-wall"></div><div class="ix-msg" id="ixMsg"></div></div>
     </div>
-
-    <div class="counter">
-      <div class="gamebar">
-        <button class="mini" id="btnQuit">✖ Quit</button>
-        <button class="mini" id="btnMute">🔊</button>
-      </div>
-    </div>
-
-    <div class="sheet" id="sheet">
-      <div class="verdict" id="verdict"></div>
-      <div class="quip" id="quip"></div>
-      <div class="qrecap" id="qrecap"></div>
-      <div class="pearl"><b>💡 Pearl</b> <span class="topic" id="pearlTopic"></span><p id="pearl"></p></div>
-      <div class="ixstrip insheet" aria-label="Interaction watch"></div>
-      <button class="big primary" id="btnNext">Next patient ▶</button>
+    <div class="desk">
+      <div class="slip" id="slip"></div>
+      <div class="foot" id="foot" aria-live="polite"></div>
     </div>
     <div class="toast" id="toast"></div>
   </section>
@@ -130,37 +86,36 @@
   <!-- RESULT -->
   <section id="result" class="screen">
     <div class="paper">
-      <div class="r-emoji" id="rEmoji">🏁</div>
-      <h2 id="rTitle">Shift over!</h2>
-      <div class="rank" id="rRank"></div>
-      <div class="grid" id="rGrid"></div>
+      <h2 id="rTitle"></h2>
+      <p class="story" id="rStory"></p>
+      <div class="marks" id="rMarks"></div>
       <div class="rstats four" id="rStats"></div>
       <div class="career" id="rCareer"></div>
-      <button class="big primary" id="btnShare"><span class="ico">📤</span><span class="lbl">Challenge your pharmacy mates</span></button>
-      <button class="big soft" id="btnPost" style="justify-content:center">🏆 Post to leaderboard (optional)</button>
-      <div class="row"><button class="big hot" id="btnAgain">🔁 Again</button><button class="big soft" id="btnHome">🏠 Home</button></div>
+      <button class="big primary mid" id="btnShare"><svg class="i"><use href="#i-share"/></svg><span class="lbl">Share my shift</span></button>
+      <div class="row"><button class="big hot mid" id="btnAgain"><svg class="i"><use href="#i-redo"/></svg>Again</button><button class="big soft mid" id="btnHome"><svg class="i"><use href="#i-home"/></svg>Home</button></div>
+      <button class="linkbtn" id="btnPost">Post to leaderboard (optional)</button>
       <div class="nextdaily" id="rNext"></div>
-      <details class="recap" id="rRecap"></details>
+      <div class="recap" id="rRecap"></div>
     </div>
   </section>
 
   <!-- LEADERBOARD -->
   <section id="leader" class="screen">
     <div class="paper">
-      <h2>🏆 Leaderboard</h2>
-      <div class="lbtabs"><button class="lbtab on" data-t="rush">🔥 Rush Hour</button><button class="lbtab" data-t="daily">📅 Today's shift</button></div>
+      <h2>Leaderboard</h2>
+      <div class="lbtabs"><button class="lbtab on" data-t="rush">Rush Hour</button><button class="lbtab" data-t="daily">Today's shift</button></div>
       <div id="lbBody"></div>
       <p class="lbauth" id="lbAuth"></p>
-      <button class="big soft" id="btnLeaderBack" style="justify-content:center">🏠 Home</button>
+      <button class="big soft" id="btnLeaderBack" style="justify-content:center">Home</button>
     </div>
   </section>
 
   <!-- STATS -->
   <section id="stats" class="screen">
     <div class="paper">
-      <h2>📊 My stats</h2>
+      <h2>My stats</h2>
       <div id="statsBody"></div>
-      <button class="big soft" id="btnStatsBack" style="justify-content:center">🏠 Home</button>
+      <button class="big soft" id="btnStatsBack" style="justify-content:center">Home</button>
     </div>
   </section>
 </div>
@@ -185,11 +140,12 @@
     <div class="lu-kick">Level up!</div>
     <div class="lu-level" id="luLevel"></div>
     <h2 id="luName"></h2>
-    <button class="big primary" id="luGo" style="justify-content:center">Nice one ▶</button>
+    <button class="big primary" id="luGo" style="justify-content:center">Nice one</button>
   </div>
 </div>
 <canvas id="confetti"></canvas>
 <script src="cards.js"></script>
+<script src="scripts.js"></script>
 <script src="config.js"></script>
 <script src="scene.js"></script>
 <script src="game.js"></script>

@@ -157,6 +157,7 @@ const SKIN = ["#f6d2b8", "#eec1a0", "#d9a27c", "#b97a55", "#8d5a3b", "#5f3a26"];
 const HAIR = ["#2b1d16", "#4a3224", "#7a4b2a", "#b07a3c", "#d6b46a", "#1c1c1c", "#8a3b1e"];
 const CLOTH = ["#2f5d8a", "#8a3b4b", "#3d7a5a", "#5b4a8a", "#c07a2a", "#2f3a46", "#a35d8a", "#4b7f8f", "#7a6a5a"];
 function personFor(card, mood = "neutral") {
+  if (card.sex) return person({ r: seeded(hash(card.name + card.id)), old: card.age >= 65, pro: false, phone: false, mood, masc: card.sex === "m", fem: card.sex === "f", child: card.age < 16 });
   const who = (card.who || "") + " " + (card.text || "");
   const r = seeded(hash(card.id));
   const old = /\b(Nan|Grandad|Grandma|Doris|Brenda|Margaret|Edna|Ivy|Joan|June|Bert|Arthur|Wilf|Stan|Ron|Frank|Clive|Pat)\b|\b(6[5-9]|7\d|8\d|9\d)\b/.test(who);
@@ -166,14 +167,15 @@ function personFor(card, mood = "neutral") {
   const fem = !masc && /\b(she|her|mum|Mum|woman|Nan|wife|girl|daughter)\b/.test(who);
   return person({ r, old, pro, phone, mood, masc, fem });
 }
-function person({ r = Math.random, old = false, pro = false, phone = false, mood = "neutral", masc = false, fem = false }) {
+function person({ r = Math.random, old = false, pro = false, phone = false, mood = "neutral", masc = false, fem = false, child = false }) {
   const skin = SKIN[Math.floor(r() * SKIN.length)];
-  const hair = old ? pick(["#cfcfcf", "#e6e6e6", "#b9b9b9"]) : HAIR[Math.floor(r() * HAIR.length)];
+  const hair = old ? ["#cfcfcf", "#e6e6e6", "#b9b9b9"][Math.floor(r() * 3)] : HAIR[Math.floor(r() * HAIR.length)];
   const cloth = pro ? (r() < .5 ? "#ffffff" : "#3c6fa8") : CLOTH[Math.floor(r() * CLOTH.length)];
   let style = Math.floor(r() * 6); // 0 short,1 long,2 bun,3 curly,4 receding,5 headscarf
   if (masc) style = [0, 3, 4][Math.floor(r() * 3)];
   if (fem) style = [1, 2, 5, 1, 2][Math.floor(r() * 5)];
-  const glasses = old ? r() < .7 : r() < .25, beard = masc && !pro && r() < .4;
+  if (child) style = 0;
+  const glasses = old ? r() < .7 : r() < .25, beard = masc && !pro && !child && r() < .4;
   const mouth = mood === "happy" ? `<path d="M88 112 Q100 124 112 112" stroke="#6b2b22" stroke-width="3" fill="#7a2f24"/>`
     : mood === "sad" ? `<path d="M88 118 Q100 108 112 118" stroke="#6b2b22" stroke-width="3" fill="none" stroke-linecap="round"/>`
     : mood === "shock" ? `<ellipse cx="100" cy="115" rx="6" ry="8" fill="#5a1d18"/>`
@@ -251,7 +253,7 @@ function nextWatch(el, avoid = []) {
 }
 function startWatch(el) {
   if (!el) return;
-  el.innerHTML = `<div class="st-title">⚠️ Interaction watch</div><div class="st-a"></div><div class="st-x">✖</div><div class="st-b"></div><div class="st-cap"></div>`;
+  el.innerHTML = `<div class="st-title">Interaction watch</div><div class="st-a"></div><div class="st-x"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></div><div class="st-b"></div><div class="st-cap"></div>`;
   watchEls.push(el); nextWatch(el);
 }
 // Cycle every 9 s; pass the current card's drug words so the watch never hints at the answer
@@ -296,7 +298,7 @@ function pairResolve(right) {
       speakNo();
     }, 260);
   } else if (cur.danger && right) {
-    ix.classList.add("shield"); msg.textContent = "🛡️ Interaction blocked. Phew!";
+    ix.classList.add("shield"); msg.textContent = "Kept apart. Phew!";
     A.style.left = "calc(6% - 6px)"; B.style.left = "calc(94% - 64px)";
   } else if (!cur.danger && right) {
     A.style.left = "calc(50% - 66px)"; B.style.left = "calc(50% - 4px)";
