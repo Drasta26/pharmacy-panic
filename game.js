@@ -34,6 +34,7 @@ const persist = () => { try { localStorage.setItem(STORE, JSON.stringify(save));
 const rnd = (seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; });
 const shuffle = (arr, r = Math.random) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const bags = new Map(), line = l => { let b = bags.get(l); if (!b || !b.length) bags.set(l, b = shuffle(l)); return b.pop(); }; // no line repeats until all have been said
 const todayNo = () => { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 86400000) + 1; };
 let confId = 0;
 const show = id => { confId++; const cv = document.getElementById("confetti"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); $(id).classList.add("active"); const h = $(id).querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
@@ -128,7 +129,8 @@ function buildDeck(mode) {
   }
   // Rush climbs: students' cases, then trainees', then everything
   const today = buildDeck("daily"), pool = ALL.filter(c => !today.includes(c)); // no spoilers for the Daily
-  const l1 = mix(pool.filter(c => c.lvl === 1), Math.random, 6), l2 = mix(pool.filter(c => c.lvl === 2), Math.random, 8), easy = [...l1, ...l2], rest = mix(pool.filter(c => !easy.includes(c)), Math.random, ALL.length);
+  const unseen = l => { const all = pool.filter(c => c.lvl === l), u = all.filter(c => !save.seen.includes(c.id)); return u.length > 11 ? u : all; };
+  const l1 = mix(unseen(1), Math.random, 6), l2 = mix(unseen(2), Math.random, 8), easy = [...l1, ...l2], rest = mix(pool.filter(c => !easy.includes(c)), Math.random, ALL.length);
   // slip in a couple of past mistakes
   shuffle(save.mistakes.map(id => byId[id])).filter(c => rest.includes(c)).slice(0, 2).forEach((c, i) => { rest.splice(rest.indexOf(c), 1); easy.splice(4 + i * 4, 0, c); });
   return [...easy, ...rest];
@@ -148,13 +150,13 @@ function start(mode) {
 }
 const unpack = w => list(w).map(([id, kind]) => ({ c: byId[id], kind })).filter(w => w.c);
 // The Daily is saved as you go, so quitting can't undo an answer, a hint or a clash you've already found
-const keepRun = (i, mid = null) => { if (S.mode === "daily" && !S.replay) save.run = { n: S.day, i, mid, score: S.score, streak: S.streak, bestStreak: S.bestStreak, right: S.right, answered: S.answered, xp: S.xp, hints: S.hints, marks: S.marks, caught: S.caught, dangers: S.dangers, wrong: S.wrong.map(w => [w.c.id, w.kind]) }; };
+const keepRun = (i, mid = null) => { if (S.mode === "daily" && !S.replay) save.run = { n: S.day, i, mid, ms: S.ms, score: S.score, streak: S.streak, bestStreak: S.bestStreak, right: S.right, answered: S.answered, xp: S.xp, hints: S.hints, marks: S.marks, caught: S.caught, dangers: S.dangers, wrong: S.wrong.map(w => [w.c.id, w.kind]) }; };
 const multiplier = () => Math.min(4, 1 + Math.floor(S.streak / 3));
 // Rush: starts gentle and keeps tightening, whatever you drink
 function timeLimit(c) {
   if (S.mode !== "rush") return 0;
   const base = ((c.type === "script" ? 19 : 14) + (c.lvl - 1) * 2) * Math.max(.55, 1 - S.answered * .015);
-  return (base + (S.perks.tea ? 3 : 0)) * (S.perks.espresso ? .75 : 1);
+  return (base + (S.perks.tea ? 3 : 0)) * (S.perks.espresso ? .75 : 1) * (S.event === "phone" ? .7 : 1);
 }
 
 const SIGN = { g: "✓", y: "~", r: "✕" }, WORD = { g: "right", y: "half right", r: "wrong" }; // never colour alone
@@ -178,7 +180,7 @@ const dots = c => `<span class="lvl" role="img" title="Difficulty ${c.lvl} of 3"
 const tgt = (k, html, cls = "") => `<button class="tgt ${cls}" data-k="${k}">${html}</button>`;
 function deal() {
   if (S.i >= S.deck.length) { if (S.mode === "rush") S.deck.push(...buildDeck("rush")); else return end(); }
-  const c = S.cur = S.deck[S.i];
+  const c = S.cur = S.mode === "practice" ? fresh(S.deck[S.i]) : S.deck[S.i];
   S.back = S.retry.delete(c.id); S.keys = null; S.str = null;
   window.__watchAvoid = (c.type === "script" ? [...c.meds, ...c.items.map(i => i[0])].join(" ") : c.text + " " + c.who).split(/[^A-Za-z]+/).filter(w => w.length > 4)
     .concat(S.deck.slice(S.i + 1, S.i + 10).filter(x => x.danger && x.pair).flatMap(x => x.pair.slice(0, 2)));
@@ -198,7 +200,7 @@ function deal() {
     slip.querySelectorAll(".tgt").forEach(b => b.onclick = () => tap(b.dataset.k));
   } else {
     S.phase = "ask";
-    $("say").textContent = S.back ? "Me again. About that question..." : pick(HELLO);
+    $("say").textContent = S.back ? "Me again. About that question..." : line(HELLO);
     slip.className = "slip q";
     slip.innerHTML = `<div class="rx-head"><span>At the counter</span>${dots(c)}</div><div class="q-who">${esc(c.who)}</div><div class="q-text">${esc(c.text)}</div>`;
     const sum = c.cat === "Calculations" && S.mode !== "rush" && c.ok.match(/^(About )?([\d.,]+)\s*(.*)$/);
@@ -206,6 +208,10 @@ function deal() {
   }
   slip.scrollTop = 0; slip.classList.add("in");
   S.openAt = performance.now() + 380; // a double tap on Next can't answer the next case
+  // later in a Rush, some patients come with a twist
+  S.event = S.mode === "rush" && S.answered > 6 && S.answered % 5 === 3 ? pick(["phone", "vip"]) : "";
+  if (S.event) toast(S.event === "vip" ? "The area manager is watching: triple points" : "The phone's ringing: less time, double points");
+  S.t0 = performance.now();
   S.tMax = S.tLeft = timeLimit(c);
   $("timer").classList.toggle("off", !S.tMax);
   clearInterval(S.timer); if (S.tMax) runTimer(S.tMax);
@@ -223,13 +229,32 @@ function options(list, title, done) {
   $("foot").querySelectorAll(".act").forEach(b => b.onclick = () => done(+b.dataset.i));
 }
 
+// Practice sums get fresh numbers every time, so they can't be memorised
+const between = (a, b, step = 1) => a + step * Math.floor(Math.random() * ((b - a) / step + 1)), tidy = n => +n.toFixed(4);
+const VARY = {
+  "calc-ml": () => { const s = pick([125, 200, 250, 400]), v = pick([2, 3, 4, 6, 7, 8, 9, 12]), d = s * v / 5; return [`Suspension is ${s} mg/5 mL. Dose needed: ${tidy(d)} mg.`, `${v} mL`, `${tidy(d)} ÷ ${s} = ${tidy(v / 5)} lots of 5 mL = ${v} mL.`]; },
+  "calc-ratio": () => { const v = pick([100, 200, 250, 500, 2000, 5000]), r = pick([1000, 10000]), a = tidy(v / r); return [`Make ${v.toLocaleString()} mL of a 1 in ${r.toLocaleString()} solution. How much drug, in grams?`, `${a} g`, `1 in ${r.toLocaleString()} = 1 g in ${r.toLocaleString()} mL. So ${v.toLocaleString()} mL needs ${a} g.`]; },
+  "calc-drops": () => { const d = between(30, 480, 30), a = tidy(d / 100); return [`1 g of drug in 10 mL. Patient needs ${d} mg.`, `${a} mL`, `1 g in 10 mL = 100 mg/mL. ${d} mg ÷ 100 mg/mL = ${a} mL.`]; },
+  "calc-paeds": () => { const w = between(8, 30), d = pick([5, 10, 12, 15, 20]); return [`Child weighs ${w} kg. Dose: ${d} mg/kg. How much?`, `${w * d} mg`, `${w} kg × ${d} mg/kg = ${w * d} mg. Always double-check weight-based doses against the BNFC maximum.`]; },
+  "calc-rate": () => { const h = pick([4, 5, 6, 8, 10, 12]), r = between(40, 150, 5); return [`${(h * r).toLocaleString()} mL to run over ${h} hours. Rate?`, `${r} mL/hour`, `${(h * r).toLocaleString()} mL ÷ ${h} h = ${r} mL/hour.`]; },
+  "calc-drip": () => { const v = pick([500, 1000]), h = pick([4, 6, 8, 10]), a = v * 20 / (h * 60); return [`${v.toLocaleString()} mL over ${h} hours, giving set 20 drops/mL. Drops per minute?`, `About ${Math.round(a)} drops/min`, `${v.toLocaleString()} mL × 20 drops = ${(v * 20).toLocaleString()} drops ÷ ${h * 60} min = ${a.toFixed(1)}, so about ${Math.round(a)} drops/min.`]; },
+  "calc-dilute": () => { const c = pick([5, 10, 20]), v = pick([10, 20, 25]), f = pick([2, 4, 5, 10]), a = tidy(c / f); return [`Dilute ${v} mL of a ${c}% solution to ${v * f} mL. New strength?`, `${a}%`, `C1V1 = C2V2: ${c}% × ${v} mL = C2 × ${v * f} mL, so C2 = ${a}%.`]; },
+  "calc-tabs": () => { const n = between(4, 8), d = pick([3, 5, 7, 10]); return [`${n * 5} mg once daily for ${d} days. How many tablets?`, `${n * d} tablets`, `${n * 5} mg ÷ 5 mg = ${n} tablets a day × ${d} days = ${n * d} tablets. Check the day count, not just the daily dose.`]; },
+  "calc-microg": () => { const v = pick([5, 10, 15, 20, 25]), d = v * 5; return [`Dose needed: ${d} micrograms. How many mL?`, `${v} mL`, `${d} ÷ 25 = ${d / 25} × 5 mL = ${v} mL. Micrograms vs milligrams mistakes are a classic 1,000-fold error.`]; },
+  "calc-crcl": () => { const a = between(62, 90), w = between(50, 90, 5), k = between(80, 180, 5), top = (140 - a) * w * 1.23, r = top / k; return [`Man, ${a} years, ${w} kg, creatinine ${k} µmol/L. CrCl = (140 − age) × weight × 1.23 ÷ creatinine. Roughly?`, `About ${Math.round(r)} mL/min`, `(140 − ${a}) × ${w} × 1.23 ÷ ${k} = ${r.toFixed(1)}, so about ${Math.round(r)} mL/min. (For women multiply by 1.04 instead of 1.23.)`]; }
+};
+const fresh = c => { if (!VARY[c.id]) return c; const [text, ok, pearl] = VARY[c.id](); return { ...c, text, ok, pearl }; };
+
 // Sums are typed, as in the GPhC paper
 function typed([, about, n, unit]) {
   const right = parseFloat(n.replace(/,/g, ""));
   $("foot").innerHTML = `<form class="sum" novalidate><label class="ask" for="sumIn"><b>${about ? "To the nearest whole number" : "Your answer?"}</b></label><div class="sum-row"><input id="sumIn" inputmode="decimal" autocomplete="off" enterkeyhint="done" maxlength="9"><span>${esc(unit)}</span><button class="big primary mid">Check</button></div></form>`;
   $("foot").querySelector("form").onsubmit = e => {
-    e.preventDefault(); const v = parseFloat($("sumIn").value.replace(/[, ]/g, ""));
-    if (!Number.isFinite(v)) { $("sumIn").focus(); return; }
+    e.preventDefault();
+    let t = $("sumIn").value.replace(/\s/g, "");
+    t = /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(t) ? t.replace(/,/g, "") : t.replace(",", "."); // 1,000 is a thousand; 1,5 is one and a half
+    const v = /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN;
+    if (!Number.isFinite(v)) { toast("Just the number, please"); $("sumIn").focus(); return; }
     S.typed = v; answer(Math.abs(v - right) <= (about ? .75 : right * 1e-6));
   };
 }
@@ -260,8 +285,9 @@ function askFoot() {
 function hint() {
   if (S.phase !== "check" || early()) return;
   const c = S.cur, d = c.danger || []; S.hints--; S.hinted = true;
+  const m = d.find(k => k[0] === "m"), med = m ? c.meds[+m[1]] : !d.length && c.cat === "Interactions" && c.meds.length ? pick(c.meds) : "";
   const where = d.some(k => k[0] === "d") || !d.length && c.cat === "Law & ethics" ? "the date, the dose and the quantity"
-    : d.some(k => k[0] === "s") ? "the directions" : d.some(k => k[0] === "m") || !d.length && c.cat === "Interactions" ? "the medicines together" : "this medicine for this patient";
+    : d.some(k => k[0] === "s") ? "the directions" : med ? `what's safe with ${med.split(" ")[0].toLowerCase()}` : "this medicine for this patient";
   S.tip = where; keepRun(S.i, { hinted: true, tip: where }); persist(); askFoot();
 }
 // Tap one: it's accused. Tap a second: that's the case against it.
@@ -279,7 +305,7 @@ function string(a, b) {
   const slip = $("slip"), box = slip.getBoundingClientRect(), rect = k => slip.querySelector(`[data-k="${k}"]`).getBoundingClientRect();
   slip.querySelectorAll(".string").forEach(e => e.remove()); S.str = [a, b];
   let p = rect(a), q = rect(b); if (p.top > q.top) [p, q] = [q, p];
-  const oy = slip.scrollTop - box.top, x1 = p.right - box.left - 16, y1 = p.bottom + oy - 1, x2 = q.right - box.left - 1, y2 = q.top + q.height / 2 + oy, flat = q.top - p.top < 8;
+  const oy = slip.scrollTop - box.top, x1 = p.right - box.left - 12, y1 = p.bottom + oy + 1, x2 = q.right - box.left - 1, y2 = q.top + q.height / 2 + oy, flat = q.top - p.top < 8;
   const d = flat ? `M${x1} ${y1} Q ${(x1 + x2) / 2} ${y1 + 22} ${x2 - 16} ${y1}` : `M${x1} ${y1} C ${x1 + 4} ${y1 + 16}, ${Math.min(box.width + 10, Math.max(x1, x2) + 34)} ${y1 + 4}, ${x2} ${y2}`;
   slip.insertAdjacentHTML("beforeend", `<svg class="string" width="${box.width}" height="8"><path pathLength="1" d="${d}"/><circle cx="${x1}" cy="${y1}" r="5"/><circle cx="${flat ? x2 - 16 : x2}" cy="${flat ? y1 : y2}" r="5"/></svg>`);
 }
@@ -321,14 +347,14 @@ function settle(kind) {
   const [col, title] = VERDICT[kind], good = col === "g", half = col === "y";
   if ($("slip").contains(document.activeElement)) document.activeElement.blur();
   $("game").classList.remove("hurry");
-  S.answered++; S.marks.push(col); save.who[c.id] = good || half ? 1 : 0;
+  S.ms = (S.ms || 0) + Math.min(90000, performance.now() - S.t0); S.answered++; S.marks.push(col); save.who[c.id] = good || half ? 1 : 0;
   const cs = save.cat[c.cat] = save.cat[c.cat] || { right: 0, total: 0 }; cs.total++;
   if (!save.seen.includes(c.id)) save.seen.push(c.id);
   if (c.danger) { S.dangers++; if (good || half) S.caught++; }
   let pts = 0;
   if (good) {
     S.streak++; S.right++; cs.right++; S.bestStreak = Math.max(S.bestStreak, S.streak);
-    pts = Math.round((60 + c.lvl * 40 + (S.tMax ? 60 * S.tLeft / S.tMax : 0)) * multiplier() * (S.hinted ? .5 : 1) * (S.perks.danger && c.type === "script" ? kind === "caught" ? 2 : .5 : 1) * (S.perks.espresso ? 2 : 1) * (S.back ? .5 : 1));
+    pts = Math.round((60 + c.lvl * 40 + (S.tMax ? 60 * S.tLeft / S.tMax : 0)) * multiplier() * (S.hinted ? .5 : 1) * (S.perks.danger && c.type === "script" ? kind === "caught" ? 2 : .5 : 1) * (S.perks.espresso ? 2 : 1) * (S.event === "vip" ? 3 : S.event ? 2 : 1) * (S.back ? .5 : 1));
     if (save.mistakes.includes(c.id)) { save.fixed[c.id] = (save.fixed[c.id] || 0) + 1; if (save.fixed[c.id] === 1) toast("One more right answer clears this mistake"); if (save.fixed[c.id] >= 2) { toast("Mistake cleared"); save.mistakes = save.mistakes.filter(x => x !== c.id); delete save.fixed[c.id]; } }
     if (S.mode === "rush" && S.streak % 8 === 0 && S.lives < 3) { S.lives++; toast("Coffee break: one strike removed"); }
     else if (S.streak === 3 || S.streak === 6 || S.streak === 9) toast(`${S.streak} in a row: x${multiplier()} points`);
@@ -351,7 +377,7 @@ function settle(kind) {
   if (c.danger) string(...(S.keys || truth(c))); $("slip").insertAdjacentHTML("beforeend", `<div class="stamp ${col}">${good ? (c.type === "script" ? (c.danger ? "Stopped" : "Dispensed") : "Correct") : half ? "Half right" : kind === "late" ? "Too slow" : "Error"}</div>`);
   const bang = c.danger && ["missed", "late", "wrongspot"].includes(kind);
   face(good || half ? "happy" : bang ? "shock" : "sad", good ? "happy" : "huff");
-  $("say").textContent = good ? pick(HAPPY) : half ? "So... do I take it or not?" : kind === "late" ? "Hello? I've been waiting AGES." : bang ? pick(BYE) : pick(SAD);
+  $("say").textContent = good ? line(HAPPY) : half ? "So... do I take it or not?" : kind === "late" ? "Hello? I've been waiting AGES." : bang ? line(BYE) : line(SAD);
   if (c.pair && bang) { FX.pairStart({ pair: [...c.pair, true] }); requestAnimationFrame(() => FX.pairResolve(false)); const mine = S.i, run = S; setTimeout(() => { if (S === run && S.i === mine) FX.pairClear(); }, 2100); }
 
   const over = S.mode === "rush" && S.lives <= 0, last = S.mode !== "rush" && S.i + 1 >= S.deck.length;
@@ -364,9 +390,9 @@ function settle(kind) {
   S.readyAt = performance.now() + 350; // a double tap can't skip the pearl
   // Rush keeps moving after a right answer; tap the card to stop and read it
   if (S.mode === "rush" && good) {
-    const run = S, at = S.i; $("btnNext").classList.add("auto");
-    const go = setTimeout(() => { if (S === run && S.i === at && !S.hold && $("game").classList.contains("active") && !document.hidden) next(); }, 2400);
-    S.hold = false; $("foot").insertAdjacentHTML("beforeend", `<button class="linkbtn stay" id="btnStay">Stop the clock, I'm reading</button>`);
+    const run = S, at = S.i, wait = 1500 + c.pearl.length * 14; $("btnNext").classList.add("auto"); $("btnNext").style.setProperty("--wait", wait + "ms");
+    const go = setTimeout(() => { if (S === run && S.i === at && !S.hold && $("game").classList.contains("active") && !document.hidden) next(); }, wait);
+    S.hold = false; $("foot").insertAdjacentHTML("beforeend", `<button class="linkbtn stay" id="btnStay">Hold on, I'm reading</button>`);
     const stay = () => { S.hold = true; clearTimeout(go); $("btnNext").classList.remove("auto"); if ($("btnStay")) $("btnStay").remove(); };
     $("btnStay").onclick = $("foot").querySelector(".result").onclick = stay;
   }
@@ -381,6 +407,7 @@ function next() {
 }
 
 // Every fifth Rush patient: a breather and a choice that shapes the rest of the run
+const clinic = () => Math.max(500, Math.round(S.score * .3 / 50) * 50);
 // [key, name, HUD badge, what it does, take it, offer it only if]
 const PERKS = [
   ["tea", "Strong tea", "+3s", "3 more seconds with every patient", () => S.perks.tea = 1, () => !S.perks.tea],
@@ -389,15 +416,15 @@ const PERKS = [
   ["book", "Fresh BNF", "", "Two more look-ups", () => S.hints += 2],
   ["shield", "Second checker", "2nd", "Your next mistake costs no strike", () => S.perks.shield = 1, () => !S.perks.shield],
   ["danger", "Eagle eye", "eye", "Clashes pay double, safe scripts pay half", () => S.perks.danger = 1, () => !S.perks.danger],
-  ["cash", "Flu jab clinic", "", "500 points now, but a strike as well", () => { S.score += 500; S.lives--; }, () => S.lives > 1]
+  ["cash", "Flu jab clinic", "", () => `${clinic().toLocaleString()} points now, but a strike as well`, () => { S.score += clinic(); S.lives--; }, () => S.lives > 1]
 ];
 function teaBreak() {
-  const run = S; S.phase = "tea"; S.str = null; S.openAt = performance.now() + 350;
+  const run = S; S.phase = "tea"; S.str = null; $("toast").classList.remove("show"); S.openAt = performance.now() + 350;
   const offer = shuffle(PERKS.filter(p => !p[5] || p[5]())).slice(0, 3);
   face("happy", "walk"); $("say").textContent = pick(["Go on, have a brew. We'll wait.", "Two minutes. Then the queue's back.", "Kettle's on."]);
   $("queue").innerHTML = ""; $("timer").classList.add("off");
   $("slip").className = "slip q in"; $("slip").innerHTML = `<div class="q-who">${S.answered} patients seen</div><div class="q-text">Tea break. Pick one to take back to the counter.</div>`; $("slip").focus({ preventScroll: true });
-  $("foot").innerHTML = `<div class="acts perks">${offer.map((p, i) => `<button class="act" data-i="${i}"><kbd>${i + 1}</kbd><span><b>${p[1]}</b>${p[3]}</span></button>`).join("")}</div>`;
+  $("foot").innerHTML = `<div class="acts perks">${offer.map((p, i) => `<button class="act" data-i="${i}"><kbd>${i + 1}</kbd><span><b>${p[1]}</b>${typeof p[3] === "function" ? p[3]() : p[3]}</span></button>`).join("")}</div>`;
   $("foot").querySelectorAll(".act").forEach((b, i) => b.onclick = () => { if (S !== run || S.phase !== "tea" || early()) return; offer[i][4](); sfx.good(3); buzz(20); deal(); });
 }
 
@@ -435,9 +462,10 @@ function end() {
   let best = false; const beat = challengeScore();
   if (S.mode === "daily") {
     delete save.run;
-    if (!S.replay) save.daily[S.day] = { grid: S.marks.join(""), score: S.score, right: S.right, combo: S.bestStreak, xp: S.xp, caught: S.caught, dangers: S.dangers, wrong: S.wrong.map(w => [w.c.id, w.kind]) };
+    if (!S.replay) save.daily[S.day] = { grid: S.marks.join(""), score: S.score, right: S.right, combo: S.bestStreak, xp: S.xp, ms: S.ms, caught: S.caught, dangers: S.dangers, wrong: S.wrong.map(w => [w.c.id, w.kind]) };
   }
-  if (S.mode === "rush" && S.score > S.best0) best = S.best0 > 0 || S.right >= 3;
+  if (S.mode === "rush" && S.score > save.best) save.best = S.score; // a clinic bonus may have come after the last answer
+  if (S.mode === "rush" && S.score > S.best0) best = S.best0 > 0;
   persist(); results(S.mode === "daily" ? `Daily Shift #${S.day}${S.replay ? " (replay)" : ""}` : S.mode === "practice" ? "Practice complete" : beat && S.score > beat ? `You beat ${beat.toLocaleString()}!` : best ? "New personal best!" : "Shift over");
   if (S.right && S.right === S.answered || best && S.right >= 5) { confetti(); sfx.win(); }
 }
@@ -445,9 +473,10 @@ function end() {
 function viewDaily() {
   const d = save.daily[todayNo()], marks = String(d.grid || "").replace(/[^gyr]/g, "").split("");
   if (!marks.length) return start("daily");
-  S = { mode: "daily", viewed: true, day: todayNo(), marks, score: num(d.score), right: num(d.right), answered: marks.length, bestStreak: num(d.combo), xp: num(d.xp), caught: num(d.caught), dangers: num(d.dangers), wrong: unpack(d.wrong), best0: save.best, phase: "end" };
+  S = { mode: "daily", viewed: true, day: todayNo(), marks, score: num(d.score), right: num(d.right), answered: marks.length, bestStreak: num(d.combo), xp: num(d.xp), ms: num(d.ms), caught: num(d.caught), dangers: num(d.dangers), wrong: unpack(d.wrong), best0: save.best, phase: "end" };
   results(`Daily Shift #${S.day}`);
 }
+const clock = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
 function results(title) {
   FX.pairClear(); show("result");
   $("result").style.pointerEvents = "none"; setTimeout(() => $("result").style.pointerEvents = "", 400); // a double tap can't press Home
@@ -455,11 +484,11 @@ function results(title) {
   $("rStory").textContent = headline();
   $("rMarks").innerHTML = S.marks.slice(-24).map(m => `<i class="${m}" role="img" aria-label="${WORD[m]}">${SIGN[m]}</i>`).join("");
   const acc = S.answered ? Math.round(100 * S.right / S.answered) : 0;
-  $("rStats").innerHTML = `<div><b>${S.score.toLocaleString()}</b>score</div><div><b>${S.right}/${S.answered}</b>right</div><div><b>${acc}%</b>accuracy</div><div><b>${S.bestStreak}</b>best run</div>`;
+  $("rStats").innerHTML = `<div><b>${S.score.toLocaleString()}</b>score</div><div><b>${S.right}/${S.answered}</b>right</div>${S.mode === "daily" && S.ms ? `<div><b>${clock(S.ms)}</b>time</div>` : `<div><b>${acc}%</b>accuracy</div>`}<div><b>${S.bestStreak}</b>best run</div>`;
   $("rCareer").innerHTML = careerBar(S.xp); $("rCareer").classList.toggle("up", careerLevel(save.xp) > save.level);
   $("btnShare").style.display = S.mode === "practice" || S.replay ? "none" : "";
   $("btnAgain").lastChild.textContent = S.viewed ? "Replay" : S.mode === "daily" ? "Rush Hour" : "Again";
-  $("rNext").textContent = S.mode === "daily" ? `Next Daily Shift in ${untilTomorrow()}` : S.mode === "rush" && save.best > S.score ? `${(save.best - S.score).toLocaleString()} points off your best` : "";
+  $("rNext").textContent = S.mode === "daily" ? `Next Daily Shift in ${untilTomorrow()}` : S.mode === "rush" && S.lives <= 0 && S.wrong.length && save.best <= S.score ? `Finished off by ${S.wrong[S.wrong.length - 1].c.cat}` : S.mode === "rush" && save.best > S.score ? `${(save.best - S.score).toLocaleString()} points off your best` : "";
   const seen = new Set(), wrong = S.wrong.filter(w => !seen.has(w.c.id) && seen.add(w.c.id));
   $("rRecap").innerHTML = wrong.length ? `<h3>Take these home</h3>` + wrong.map(({ c }) => `<div class="item"><b>${esc(c.type === "script" ? c.name + ": " + (c.pair && c.danger ? c.pair.slice(0, 2).join(" + ") : c.items[0][0]) : c.who)}</b>${c.type === "question" ? `<p class="q-back">${esc(c.text)}</p>` : ""}<span class="a">${esc(c.type === "question" ? c.ok : c.danger ? c.acts[0] : "Safe to hand out")}</span><p>${esc(c.pearl)}</p></div>`).join("") : "";
   $("result").scrollTop = 0;
@@ -474,7 +503,7 @@ function shareText() {
   while (sq.length) rows.push(sq.splice(0, 10).join(""));
   const grid = rows.slice(0, 5).join("\n"), lost = S.dangers - S.caught;
   const line = lost ? `💀 ${lost} patient${lost > 1 ? "s" : ""} left saying "Lovely, thanks! See you next month."` : S.wrong.length ? "No dangerous script got past me." : "Nobody was harmed. Not even me.";
-  return `💊 Script Happens ${S.mode === "daily" ? `#${S.day} ${S.right}/${S.answered}` : `Rush Hour ${S.score.toLocaleString()} · ${S.answered} patients`}${S.mode === "daily" && st > 1 ? ` · ${st}-day streak` : ""}\n${grid}\n${line}\n${url}`;
+  return `💊 Script Happens ${S.mode === "daily" ? `#${S.day} ${S.right}/${S.answered}${S.ms ? ` in ${clock(S.ms)}` : ""}` : `Rush Hour ${S.score.toLocaleString()} · ${S.answered} patients`}${S.mode === "daily" && st > 1 ? ` · ${st}-day streak` : ""}\n${grid}\n${line}\n${url}`;
 }
 async function share() {
   const text = shareText();

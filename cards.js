@@ -225,7 +225,7 @@ window.CARDS = [
     pearl: "The RP can be absent for up to 2 hours in total during the pharmacy's business hours, and must remain contactable and able to return promptly." },
   { id: "pgd-sign", cat: "Law & ethics", lvl: 2, emoji: "🖊️", who: "Locum Larry, first day here",
     text: "'I'll do the flu jabs under your PGD. I haven't signed it but I've read it, it's the same everywhere.'",
-    ok: "He must sign, and be authorised, first", no: "He can start once he's signed it himself", no2: "He can start on his last pharmacy's PGD",
+    ok: "He must sign, and be authorised, first", no: "He can start: his training covers any PGD", no2: "He can start on his last pharmacy's PGD",
     pearl: "Only registered professionals named and authorised on a PGD (having signed it and been signed off) can supply or administer under it." },
   { id: "calc-diamorph", cat: "Calculations", lvl: 3, emoji: "🧮", who: "Hospice team",
     text: "Oral morphine 90 mg/24h. Switching to SC diamorphine. Dose?",
