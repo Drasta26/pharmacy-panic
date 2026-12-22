@@ -260,7 +260,7 @@ function startWatch(el) {
 function cycleWatch(avoid) { watchEls.forEach(el => el.offsetParent && nextWatch(el, avoid)); }
 
 // ---------- in-game interaction FX ----------
-let cur = null;
+let cur = null, boomTimer = 0;
 function bigPack(name) { return carton({ w: 60, h: 76, d: 10, pack: [name, "", "", 0, "", "#4a6fa5"], big: true, nameOnly: true, style: hash(name) % 3 }); }
 function pairStart(card) {
   const ix = $("ix");
@@ -291,12 +291,12 @@ function pairResolve(right) {
   ix.classList.remove("tense");
   if (cur.danger && !right) {
     A.style.left = "calc(50% - 62px)"; B.style.left = "calc(50% - 8px)";
-    setTimeout(() => {
+    boomTimer = setTimeout(() => {
       ix.classList.add("boom"); msg.textContent = "";
       const n = $("nooo"); n.classList.remove("show"); void n.offsetWidth; n.classList.add("show");
       document.body.classList.remove("quake"); void document.body.offsetWidth; document.body.classList.add("quake");
       speakNo();
-    }, 260);
+    }, 620);
   } else if (cur.danger && right) {
     ix.classList.add("shield"); msg.textContent = "Kept apart. Phew!";
     A.style.left = "calc(6% - 6px)"; B.style.left = "calc(94% - 64px)";
@@ -308,11 +308,11 @@ function pairResolve(right) {
     A.style.left = "calc(6% - 6px)"; B.style.left = "calc(94% - 64px)";
   }
 }
-function pairClear() { const ix = $("ix"); if (ix) ix.className = "ix"; const m = $("ixMsg"); if (m) m.textContent = ""; cur = null; }
+function pairClear() { $("nooo").classList.remove("show"); document.body.classList.remove("quake"); clearTimeout(boomTimer); const ix = $("ix"); if (ix) ix.className = "ix"; const m = $("ixMsg"); if (m) m.textContent = ""; cur = null; }
 
 document.body.insertAdjacentHTML("afterbegin", DEFS);
 buildShelves();
 document.querySelectorAll(".ixstrip").forEach(startWatch);
-watchTimer = setInterval(() => cycleWatch(window.__watchAvoid || []), 9000);
+watchTimer = setInterval(() => { if (!document.querySelector("#game.active")) cycleWatch([]); }, 9000);
 window.FX = { pairStart, pairProgress, pairResolve, pairClear, carton, personFor, cycleWatch };
 })();
