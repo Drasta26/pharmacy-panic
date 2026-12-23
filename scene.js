@@ -316,6 +316,13 @@ function pairClear() { $("nooo").classList.remove("show"); document.body.classLi
 document.body.insertAdjacentHTML("afterbegin", DEFS);
 buildShelves();
 document.querySelectorAll(".ixstrip").forEach(startWatch);
-watchTimer = setInterval(() => { if (!document.querySelector("#game.active")) cycleWatch([]); }, 9000);
-window.FX = { pairStart, pairProgress, pairResolve, pairClear, carton, personFor, cycleWatch };
+watchTimer = setInterval(() => { if (!document.querySelector("#game.active,#job.active,#mystery.active")) cycleWatch([]); }, 9000);
+// A pack for any medicine: its usual livery when we stock it, otherwise a colour of its own
+const LIVERY = ["#2b6cb0", "#7b3fa0", "#1d7f6e", "#b83232", "#8a5a2b", "#c0392b", "#355c9a", "#b0275a", "#0e7a8a", "#1c6e46"];
+const colourOf = name => (PACKS.find(p => p[0] === name) || [])[5] || LIVERY[hash(name) % LIVERY.length];
+function nooo() {
+  const n = $("nooo"); n.classList.remove("show"); void n.offsetWidth; n.classList.add("show");
+  document.body.classList.remove("quake"); void document.body.offsetWidth; document.body.classList.add("quake"); speakNo();
+}
+window.FX = { pairStart, pairProgress, pairResolve, pairClear, carton, personFor, cycleWatch, colourOf, nooo };
 })();

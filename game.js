@@ -542,9 +542,10 @@ function renderHome() {
   $("rushLabel").textContent = save.best ? `Beat your best: ${save.best.toLocaleString()}` : "Three strikes and you're out";
   $("challenge").textContent = beat ? `A mate scored ${beat.toLocaleString()} in Rush Hour. Beat them?` : "";
   $("challenge").classList.toggle("show", !!beat);
-  $("pipSay").textContent = !save.played ? "Check each script. Tap the two things that clash, or hand it out if it's safe." : st > 1 ? `${st} days in a row! Tap me for a joke.` : "Back again? Good. Tap me for a joke.";
+  $("pipSay").textContent = !save.played ? "New here? Press Play. Three patients, five minutes, no lectures." : st > 1 ? `${st} days in a row! Tap me for a joke.` : "Back again? Good. Tap me for a joke.";
   $("career").style.display = save.played ? "" : "none";
   $("career").innerHTML = careerBar();
+  window.SH.home.forEach(f => f());
   show("home");
   celebrateLevel(); // in case they levelled up and quit mid-shift
 }
@@ -623,6 +624,8 @@ document.addEventListener("visibilitychange", () => { if (!S || !S.tMax || S.pha
   $("patient").onclick = () => { if (!S || S.phase === "done") return; $("say").textContent = pick(POKES); face("", "huff"); };
 })();
 
+// shared with the other modes (clinic.js, mystery.js); home holds what they redraw on the home screen
+window.SH = { save, persist, show, sfx, beep, buzz, confetti, shuffle, pick, rnd, esc, icon, obj, num, list, careerBar, celebrateLevel, todayNo, untilTomorrow, home: [], renderHome: () => renderHome() };
 window.__muted = () => save.mute;
 window.__game = { start, check, next, todayNo, get state() { return S; } }; // test hook
 renderHome();

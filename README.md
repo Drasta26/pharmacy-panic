@@ -2,17 +2,22 @@
 
 A warm, funny game for pharmacy students, foundation trainees, and newly qualified and mid-level pharmacists.
 
-A patient puts a prescription on your counter. Tap the two things that clash (or the one plain mistake), then pick the fix. If it's safe, hand it out. Let a bad one through and you find out what happened to them.
+Pick a medicine, dive inside the patient, land it on its target and hold its level in the safe window while side effects and bad pairings turn up. Then find out what happened to them.
 
 **Play:** open `index.html` in any browser. There is no build step and nothing to install.
 
 ## Modes
-- **Daily Shift:** ten patients, the same for everyone. One scored go, a spoiler-free grid to share, and a streak. You can quit and carry on.
+- **Inside Job:** the main game. Three patients a shift. Choose the medicine, drag it to its target, then keep the level in the green while other medicines try to join in. Warn about the real side effects and book the right checks. Play all medicines, mental health only or physical health only.
+- **Mystery Medicine:** one a day, six guesses, the same for everyone. Each guess is compared by use, action, place, half-life and checks. A grid to share and unlimited practice.
+- **Formulary:** every medicine you meet goes on your shelf, with four skills to master for each.
+- **Daily Shift:** ten prescriptions to check. Tap the two things that clash, or hand it out if it's safe. Ten patients, the same for everyone. One scored go, a spoiler-free grid to share, and a streak. You can quit and carry on.
 - **Rush Hour:** three strikes against the clock. Every fifth patient there's a tea break and a choice of power-up. Challenge links work with `?beat=1234`.
 - **Practice:** no timer. By topic, your weak spot, expert only, or your own mistakes. Calculations are typed, with new numbers each time.
 - **My stats:** accuracy by topic, career level and an album of the patients you've looked after.
 
 ## Content
+49 medicines in `meds.js` (17 mental health, 32 physical health). Their side effects, interactions and half-lives were compared with the UK SmPCs on medicines.org.uk in December 2026. Case choices, checks and tips follow UK practice but were not all individually sourced. The dose stage is a speeded-up model for learning, not a dosing tool.
+
 166 UK cases: 74 prescriptions in `scripts.js` (46 with a danger, 28 safe) and 92 counter questions in `cards.js`.
 
 Many were checked against SmPCs, the MHRA, NICE, SPS and FSRH guidance in December 2026, but no registered professional has formally signed them off.
@@ -20,6 +25,7 @@ Many were checked against SmPCs, the MHRA, NICE, SPS and FSRH guidance in Decemb
 > This game is for education and fun only. It is not clinical advice. Always check the current BNF, the SmPC and local guidance.
 
 ## Add cases
+- **Medicine:** add an `M(...)` entry in `meds.js`, with its half-life in `HL`. Inside Job, Mystery Medicine and the Formulary all read from it.
 - **Prescription:** add an `S(...)` (danger) or `safe(...)` line in `scripts.js`. The format is explained at the top of the file. The first fix is the right one; the game shuffles them.
 - **Question:** add a card in `cards.js` with `ok` (right), `no` and `no2` (wrong) and a `pearl`.
 

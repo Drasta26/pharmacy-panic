@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Script Happens 💊 The pharmacy game</title>
-<meta name="claude:search" content="A warm, illustrated game for pharmacy students and pharmacists. Patients bring prescriptions to the counter; tap the two things that clash and pick the fix, or hand it out if it is safe. Daily shift with a shareable grid, a timed Rush Hour with power-ups, practice by topic and an album of patients.">
-<meta name="description" content="Script Happens: a funny pharmacy game. Check the script, spot the clash, save the patient. For students, trainees and pharmacists.">
+<meta name="claude:search" content="A warm, illustrated game for pharmacy students and pharmacists. Inside Job: treat a patient from the inside, land the medicine on its target and hold its level in the safe window. Mystery Medicine: one a day, six guesses. Plus a daily shift of prescriptions to check, a timed Rush Hour and a formulary to collect, with a mental health or physical health focus.">
+<meta name="description" content="Script Happens: a funny pharmacy game. Treat patients from the inside, crack the mystery medicine, check the script. For students, trainees and pharmacists.">
 <meta property="og:title" content="Script Happens 💊 Can you survive the shift?">
-<meta property="og:description" content="Check the script. Spot the clash. Save the patient. Ten a day, for pharmacy people.">
+<meta property="og:description" content="Dive inside a patient, hit the target, stay in the window. For pharmacy people.">
 <meta name="theme-color" content="#fff3e2">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💊</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="inside.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M8.5 15l2.3 2.2 4.5-4.6"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 8.5V13l3 2M9.5 2.5h5"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 4.6 6.8 4 3.5 4.3v14.4c3.300-.3 6.500.3 8.500 2.200 2-1.900 5.200-2.500 8.500-2.200V4.300C17.200 4 14 4.600 12 6.500zM12 6.500v14"/></symbol><symbol id="i-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 3.500h9V10a4.500 4.500 0 0 1-9 0zM7.500 5.500h-4c0 3.500 1.500 5 4.200 5.300M16.500 5.500h4c0 3.500-1.500 5-4.200 5.300M12 14.500v4M8 20.500h8"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.500h16M6.500 17v-5M12 17V5.500M17.500 17V9"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol><symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol><symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.500M7.500 7.500L12 3l4.500 4.500M5 12.500v7h14v-7"/></symbol><symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 12a7.500 7.500 0 1 1-2.500-5.600M17.500 2.500v4.200h-4.200"/></symbol><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5.500v-5.500h-5V20H4z"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 12.500l5 5 10-11"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M8.5 15l2.3 2.2 4.5-4.6"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 8.5V13l3 2M9.5 2.5h5"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 4.6 6.8 4 3.5 4.3v14.4c3.300-.3 6.500.3 8.500 2.200 2-1.900 5.200-2.500 8.500-2.200V4.300C17.200 4 14 4.600 12 6.500zM12 6.500v14"/></symbol><symbol id="i-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 3.500h9V10a4.500 4.500 0 0 1-9 0zM7.500 5.500h-4c0 3.500 1.500 5 4.200 5.300M16.500 5.500h4c0 3.500-1.500 5-4.200 5.300M12 14.500v4M8 20.500h8"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.500h16M6.500 17v-5M12 17V5.500M17.500 17V9"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol><symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol><symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.500M7.500 7.500L12 3l4.500 4.500M5 12.500v7h14v-7"/></symbol><symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 12a7.500 7.500 0 1 1-2.500-5.600M17.500 2.500v4.200h-4.200"/></symbol><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5.500v-5.500h-5V20H4z"/></symbol><symbol id="i-pack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5l8-4.500 8 4.500v8l-8 4.500-8-4.500zM4 8.500l8 4.500 8-4.500M12 13v8"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 12.500l5 5 10-11"/></symbol></svg>
 
 <!-- Illustrated pharmacy backdrop (parallax layers) -->
 <div class="scene" id="scene" aria-hidden="true">
@@ -46,11 +47,22 @@
     </div>
     <div id="challenge" class="challenge"></div>
     <div class="menu">
-      <button class="big primary" id="btnDaily"><span class="ico"><svg class="i"><use href="#i-cal"/></svg></span><span class="lbl">Daily Shift<small id="dailyLabel"></small></span><span class="week" id="week" aria-label="Daily streak"></span></button>
-      <button class="big hot" id="btnRush"><span class="ico"><svg class="i"><use href="#i-clock"/></svg></span><span class="lbl">Rush Hour<small id="rushLabel"></small></span></button>
-      <div class="minirow">
+      <div class="hero">
+        <button class="herobtn" id="btnJob">
+          <span class="heroart" aria-hidden="true"><svg viewBox="0 0 120 84"><circle cx="60" cy="42" r="38" fill="#fff" opacity=".22"/><path d="M60 14c-9-8-24-3-25 8-12 1-16 16-8 24-4 12 8 21 18 16 5 7 15 5 15-1 0 6 10 8 15 1 10 5 22-4 18-16 8-8 4-23-8-24-1-11-16-16-25-8z" fill="#ffb3c4" stroke="#b9506d" stroke-width="2.5"/><path d="M60 16v44M46 26c7 0 9 5 8 10M38 46c6-3 12 0 13 5M74 26c-7 0-9 5-8 10M82 46c-6-3-12 0-13 5" fill="none" stroke="#b9506d" stroke-width="2.5" stroke-linecap="round"/><g class="dive"><rect x="86" y="10" width="30" height="17" rx="8.500" fill="#fff"/><path d="M94.500 10H101v17h-6.500a8.500 8.500 0 0 1 0-17z" fill="#ff7a6b"/><rect x="86" y="10" width="30" height="17" rx="8.500" fill="none" stroke="#3d2b25" stroke-width="1.800"/><circle cx="105" cy="17" r="1.500"/><circle cx="111" cy="17" r="1.500"/><path d="M105.500 20.500q2.500 2.500 5 0" fill="none" stroke="#3d2b25" stroke-width="1.400" stroke-linecap="round"/></g></svg></span>
+          <span class="lbl">Inside Job<small id="jobLabel"></small></span><span class="go">Play</span>
+        </button>
+        <div class="focus" id="focus" role="group" aria-label="Which medicines"><button data-f="all">All</button><button data-f="mh">Mental health</button><button data-f="ph">Physical health</button></div>
+      </div>
+      <div class="duo">
+        <button class="big primary" id="btnDaily"><span class="lbl">Daily Shift<small id="dailyLabel"></small></span><span class="week" id="week" aria-label="Daily streak"></span></button>
+        <button class="big plum" id="btnMystery"><span class="lbl">Mystery Medicine<small id="mystLabel"></small></span></button>
+      </div>
+      <div class="minirow five">
+        <button class="tile" id="btnRush"><span><svg class="i"><use href="#i-clock"/></svg></span>Rush Hour<small class="sr" id="rushLabel"></small></button>
         <button class="tile" id="btnPractice" aria-expanded="false"><span><svg class="i"><use href="#i-book"/></svg></span>Practice</button>
-        <button class="tile" id="btnLeader"><span><svg class="i"><use href="#i-cup"/></svg></span>Leaderboard</button>
+        <button class="tile" id="btnForm"><span><svg class="i"><use href="#i-pack"/></svg></span>Formulary</button>
+        <button class="tile" id="btnLeader"><span><svg class="i"><use href="#i-cup"/></svg></span>Leaders</button>
         <button class="tile" id="btnStats"><span><svg class="i"><use href="#i-chart"/></svg></span>My stats</button>
         <div class="topics" id="topics"></div>
       </div>
@@ -82,6 +94,28 @@
       <div class="foot" id="foot" aria-live="polite"></div>
     </div>
     <div class="toast" id="toast" role="status"></div>
+  </section>
+
+  <!-- INSIDE JOB -->
+  <section id="job" class="screen">
+    <div class="jtop"><button class="tb" id="jQuit" aria-label="Leave"><svg class="i"><use href="#i-x"/></svg></button><div class="jmid"><small id="jNo"></small><div class="jsteps" id="jSteps"></div></div><b class="jscore" id="jScore" aria-label="Score">0</b><button class="tb" id="jMute"></button></div>
+    <div class="jstrip"><div class="jface" id="jFace"></div><div class="jinfo"><p id="jName"></p><div class="well" role="meter" aria-label="How the patient is doing" aria-valuemin="0" aria-valuemax="100"><i id="jWell"></i></div></div></div>
+    <div class="jstage" id="jStage"></div>
+  </section>
+
+  <!-- MYSTERY MEDICINE -->
+  <section id="mystery" class="screen">
+    <div class="jtop"><button class="tb" id="mBack" aria-label="Home"><svg class="i"><use href="#i-x"/></svg></button><h2 id="mTitle"></h2></div>
+    <div class="mscroll" id="mScroll"><p class="mhow" id="mHow"></p><div class="mend" id="mEnd"></div><div class="mrows" id="mRows"></div><div class="mclue" id="mClue" aria-live="polite"></div></div>
+    <div class="mpick" id="mPick"><form id="mForm"><input id="mIn" placeholder="Type a medicine or a class" aria-label="Type a medicine or a class" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="big primary mid">Guess</button></form><div class="mlist" id="mList"></div></div>
+  </section>
+
+  <!-- FORMULARY -->
+  <section id="formulary" class="screen">
+    <div class="paper"><h2>My formulary</h2><p class="tag" id="fCount"></p>
+      <div class="focus" id="fTabs" role="group" aria-label="Show"><button data-f="all">All</button><button data-f="mh">Mental health</button><button data-f="ph">Physical health</button></div>
+      <div class="fgrid" id="fGrid"></div><button class="big soft mid" id="fBack">Home</button></div>
+    <div class="fcard" id="fCard"></div>
   </section>
 
   <!-- RESULT -->
@@ -146,10 +180,13 @@
 </div>
 <canvas id="confetti"></canvas>
 <script src="cards.js"></script>
+<script src="meds.js"></script>
 <script src="scripts.js"></script>
 <script src="config.js"></script>
 <script src="scene.js"></script>
 <script src="game.js"></script>
 <script src="leaderboard.js"></script>
+<script src="clinic.js"></script>
+<script src="mystery.js"></script>
 </body>
 </html>
