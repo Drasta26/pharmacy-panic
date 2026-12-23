@@ -244,3 +244,5 @@
 #home .ixstrip::before,.ixstrip.side::before{z-index:0}.ixstrip .st-title,.ixstrip .st-cap{z-index:1}
 @media (min-width:781px) and (min-height:860px){.ixstrip.side{--s:1.2;--g:22px}}
 @media (max-width:780px) and (min-height:761px){#home .ixstrip{--s:.7;--t:10px}}
+/* on phones the packs start clear of the title */
+@media (max-width:780px){#home .ixstrip:not(.hit) .st-a{left:calc(50% - var(--w) - 58px);opacity:0}#home .ixstrip:not(.hit) .st-b{left:calc(50% + 58px);opacity:0}#home .ixstrip .st-a,#home .ixstrip .st-b{transition:left 1.3s cubic-bezier(.5,0,.3,1),opacity .5s}#home .ixstrip.reset .st-a,#home .ixstrip.reset .st-b{transition:none}}
