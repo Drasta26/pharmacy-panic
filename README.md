@@ -8,7 +8,7 @@ Pick a medicine, dive inside the patient, land it on its target and hold its lev
 
 ## Modes
 - **Inside Job:** the main game. Three patients a shift. Choose the medicine, drag it to its target, then keep the level in the green while other medicines try to join in. Warn about the real side effects and book the right checks. Play all medicines, mental health only or physical health only.
-- **Mystery Medicine:** one a day, six guesses, the same for everyone. Each guess is compared by use, action, place and checks. A grid to share and unlimited practice.
+- **Mystery Medicine:** one a day, six guesses, the same for everyone. Each guess is compared by what it is used for, how it works, where it acts and its main check. A grid to share and unlimited practice.
 - **Formulary:** every medicine you meet goes on your shelf, with four skills to master for each.
 - **Daily Shift:** ten prescriptions to check. Tap the two things that clash, or hand it out if it's safe. Ten patients, the same for everyone. One scored go, a spoiler-free grid to share, and a streak. You can quit and carry on. Afterwards you can stay on for overtime: against the clock until three mistakes, with a tea break and a choice of power-up every fifth patient. Challenge links work with `?beat=1234`.
 - **Practice:** no timer. By topic, your weak spot, expert only, or your own mistakes. Calculations are typed, with new numbers each time.

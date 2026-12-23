@@ -21,10 +21,36 @@ function compare(m, a) {
     [m.area, m.area === a.area ? "g" : m.group === a.group ? "y" : "r"],
     [act(m), k === ak && blk(m) === blk(a) ? "g" : k === ak || !blk(m) && !blk(a) ? "y" : "r"],
     [title(PLACE[m.organ]), m.organ === a.organ ? "g" : "r"],
-    [m.dle, m.dle === a.dle ? "g" : "r"]
+    [m.dle === "None routine" ? "No routine tests" : m.dle, m.dle === a.dle ? "g" : "r"]
   ];
 }
-const HEADS = ["For", "Action", "Where", "Checks"];
+const HEADS = ["Used for", "How it works", "Acts in", "Main check"];
+const heads = () => `<div class="mhead">${HEADS.map(h => `<span>${h}</span>`).join("")}</div>`;
+const cells = (m, a) => compare(m, a).map(([t, c], j) => `<i class="${c}" style="--d:${j * .16}s">${esc(t)}<em class="sr">${{ g: ", match", y: ", close", r: ", no match" }[c]}</em></i>`).join("");
+const KEY = `<div class="mkey"><i class="g">Match</i><i class="y">Close</i><i class="r">No match</i></div>`;
+// Worked examples: [guess, hidden, what each of the four boxes tells you]. The second is for days when the first would give the answer away.
+const EXAMPLES = [
+  ["metformin", "atorvastatin", ["Not diabetes, but still a physical health medicine", "It also blocks an enzyme", "It also acts in the liver", "Its main check isn't kidney and salts"]],
+  ["salbutamol", "codeine", ["Not breathing, but still a physical health medicine", "It also activates a receptor", "It doesn't act in the airways", "It also needs no routine tests"]]
+];
+function example() {
+  const [m, a, says] = EXAMPLES.find(e => !e.slice(0, 2).includes(Q.a.id)), hit = compare(byId[m], byId[a]);
+  return `<div class="mex"><h3>Example: you guess ${esc(byId[m].name)}</h3>${heads()}<div class="mrow">${cells(byId[m], byId[a])}</div><ul>${says.map((s, i) => `<li class="${hit[i][1]}">${s}</li>`).join("")}</ul><p>So the hidden medicine could be <b>${esc(byId[a].name)}</b>.</p></div>`;
+}
+function help() {
+  const el = $("mHelp");
+  el.innerHTML = `<div class="paper mh" role="dialog" aria-modal="true" aria-labelledby="mhT"><h2 id="mhT">How to play</h2>
+    <p>One medicine is hidden. Find it in six guesses. Each guess fills four boxes that compare your medicine with the hidden one.</p>${KEY}
+    <dl><dt>Used for</dt><dd>The condition it treats. Yellow means a different condition, but both are mental health medicines or both are physical health medicines.</dd>
+    <dt>How it works</dt><dd>Whether it blocks or activates its target, and the type of target. Yellow means part of this is right.</dd>
+    <dt>Acts in</dt><dd>The main place in the body where it works.</dd>
+    <dt>Main check</dt><dd>The test or measurement to keep an eye on.</dd>
+    <dt>Extra clues</dt><dd>A side effect after two wrong guesses, a patient's words after three, and the first letter after five.</dd></dl>
+    <button class="big primary mid" id="mhClose">Got it</button></div>`;
+  el.classList.add("show"); $("mystery").inert = true; $("mhClose").onclick = closeHelp; $("mhClose").focus({ preventScroll: true }); el.firstChild.scrollTop = 0;
+}
+function closeHelp() { if (!$("mHelp").classList.contains("show")) return; $("mHelp").classList.remove("show"); $("mystery").inert = false; $("mHelpBtn").focus({ preventScroll: true }); }
+$("mHelpBtn").onclick = help; $("mHelp").onclick = e => { if (e.target === $("mHelp")) closeHelp(); };
 function open(daily) {
   const day = todayNo();
   if (daily) { if (save.myst.day !== day) save.myst = { day, g: [] }; Q = { a: answerFor(day), g: save.myst.g, daily, day }; }
@@ -35,8 +61,8 @@ function open(daily) {
 function draw(fresh) {
   const { a, g } = Q, won = g.includes(a.id), wrong = g.filter(id => id !== a.id).length;
   $("mTitle").textContent = Q.daily ? `Mystery Medicine #${Q.day}` : "Mystery Medicine: practice";
-  $("mHow").textContent = g.length ? `${Q.over ? "" : `${GUESSES - g.length} guess${GUESSES - g.length > 1 ? "es" : ""} left`}` : `Type any medicine to start. It is one of ${MEDS.length}. Green is a match, yellow is close.`;
-  $("mRows").innerHTML = `<div class="mhead">${HEADS.map(h => `<span>${h}</span>`).join("")}</div>` + (g.length ? "" : `<div class="mblank">${"<i></i>".repeat(GUESSES * HEADS.length)}</div>`) + g.map((id, i) => `<div class="mrow ${fresh && i === g.length - 1 ? "fresh" : ""}"><b>${esc(byId[id].name)}</b>${compare(byId[id], a).map(([t, c], j) => `<i class="${c}" style="--d:${j * .16}s">${esc(t)}<em class="sr">${{ g: ", match", y: ", close", r: ", no" }[c]}</em></i>`).join("")}</div>`).join("");
+  $("mHow").textContent = g.length ? `${Q.over ? "" : `${GUESSES - g.length} guess${GUESSES - g.length > 1 ? "es" : ""} left`}` : `One of ${MEDS.length} medicines is hidden. Type any medicine and the colours show how close you are. You have six guesses.`;
+  $("mRows").innerHTML = !g.length ? KEY + example() : KEY + heads() + g.map((id, i) => `<div class="mrow ${fresh && i === g.length - 1 ? "fresh" : ""}"><b>${esc(byId[id].name)}</b>${cells(byId[id], a)}</div>`).join("");
   const clues = []; if (!won && !Q.over) { if (g.some(id => id !== a.id && compare(byId[id], a).every(c => c[1] === "g"))) clues.push("All four match, but it is a <b>different medicine</b>"); if (wrong >= 2) clues.push(`Can cause <b>${esc(a.se[1].toLowerCase())}</b>`); if (wrong >= 3) clues.push(`A patient says <b>“${esc(a.say)}”</b>`); if (wrong >= 5) clues.push(`Starts with <b>${a.name[0]}</b>, ${a.name.replace(/[^a-z]/gi, "").length} letters`); }
   $("mClue").innerHTML = clues.length ? clues.map(c => `<p>${c}</p>`).join("") : ""; $("mClue").classList.toggle("on", !!clues.length);
   $("mPick").style.display = Q.over ? "none" : ""; $("mEnd").innerHTML = "";
@@ -106,7 +132,7 @@ function card(m) {
 function closeCard() { $("fCard").classList.remove("show"); $("app").querySelector("#formulary .paper").inert = false; }
 $("fGrid").onclick = e => { const b = e.target.closest("button"); if (b) card(byId[b.dataset.id]); };
 $("fCard").onclick = e => { if (e.target === $("fCard")) closeCard(); };
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeCard(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeCard(); closeHelp(); } });
 document.querySelectorAll("#fTabs button").forEach(b => b.onclick = () => { tab = b.dataset.f; shelf(); });
 $("btnForm").onclick = () => { tab = save.focus; shelf(); show("formulary"); };
 $("fBack").onclick = () => window.SH.renderHome();
