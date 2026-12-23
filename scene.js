@@ -145,7 +145,7 @@ function shelfRow(start, drift) {
 function buildShelves() {
   const rows = (first, n, driftRow) => Array.from({ length: n }, (_, r) => shelfRow((first + r) * 6, r === driftRow)).join("");
   // desktop: a tower each side of the game. The left one ends in the interaction watch screen.
-  $("towerL").innerHTML = rows(0, 5, 2) + `<div class="unitrow"><div class="behind">${rows(5, 1, 2)}</div><div class="ixstrip side" aria-label="Interaction watch"></div></div>`;
+  $("towerL").innerHTML = rows(0, 5, 2) + `<div class="unitrow"><div class="behind">${rows(5, 1, 2)}</div><div class="ixstrip side" aria-label="Interaction watch"></div><button class="ixgo"><span>See how they clash</span></button></div>`;
   $("towerR").innerHTML = rows(5, 6, 2);
   // phones: shelves only behind the patient, and one at the foot of the home screen
   $("stageShelves").innerHTML = rows(0, 5, 1);
@@ -247,6 +247,7 @@ function nextWatch(el, avoid = []) {
   do { item = WATCH[idx % WATCH.length]; idx++; tries++; } while (tries < WATCH.length && avoid.some(a => (item[0][0] + " " + item[1][0]).toLowerCase().includes(String(a).toLowerCase())));
   try { localStorage.setItem(WKEY, idx); } catch {}
   const [a, b, why] = item;
+  el.dataset.at = WATCH.indexOf(item);
   el.classList.remove("hit"); el.classList.add("reset");
   el.querySelector(".st-a").innerHTML = watchPack(a, "#3a6ea5");
   el.querySelector(".st-b").innerHTML = watchPack(b, "#a3324a");
@@ -316,7 +317,7 @@ function pairClear() { $("nooo").classList.remove("show"); document.body.classLi
 document.body.insertAdjacentHTML("afterbegin", DEFS);
 buildShelves();
 document.querySelectorAll(".ixstrip").forEach(startWatch);
-watchTimer = setInterval(() => { if (!document.querySelector("#game.active,#job.active,#mystery.active")) cycleWatch([]); }, 9000);
+watchTimer = setInterval(() => { if (!document.querySelector("#game.active,#job.active,#mystery.active,#clash.show")) cycleWatch([]); }, 9000);
 // A pack for any medicine: its usual livery when we stock it, otherwise a colour of its own
 const LIVERY = ["#2b6cb0", "#7b3fa0", "#1d7f6e", "#b83232", "#8a5a2b", "#c0392b", "#355c9a", "#b0275a", "#0e7a8a", "#1c6e46"];
 const colourOf = name => (PACKS.find(p => p[0] === name) || [])[5] || LIVERY[hash(name) % LIVERY.length];
@@ -324,5 +325,5 @@ function nooo() {
   const n = $("nooo"); n.classList.remove("show"); void n.offsetWidth; n.classList.add("show");
   document.body.classList.remove("quake"); void document.body.offsetWidth; document.body.classList.add("quake"); speakNo();
 }
-window.FX = { pairStart, pairProgress, pairResolve, pairClear, carton, personFor, cycleWatch, colourOf, nooo };
+window.FX = { pairStart, pairProgress, pairResolve, pairClear, carton, personFor, cycleWatch, colourOf, nooo, WATCH };
 })();

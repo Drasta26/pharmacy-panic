@@ -196,7 +196,7 @@ function aim() {
   const m = M.m, col = FX.colourOf(m.name); M.step = 1; hud();
   const list = shuffle([m.hit, ...m.miss].map((x, i) => { const [n, k] = x.split("|"); return { n, k, ok: !i, plug: 0, out: 0 }; }));
   stage("s-aim", `<p class="ask2">Where does <b>${esc(m.name)}</b> act in the ${PLACE[m.organ]}? Drag it there, or tap.</p>
-    <div class="aimrow"><div class="bodybox">${body(m.organ, m.id === "amoxicillin" ? "chest" : "")}</div>
+    <div class="aimrow"><div class="bodybox">${body(m.organ, m.id === "amoxicillin" ? "chest" : "").replace("0 0 220 300", "40 3 140 294")}</div>
     <div class="lens">${list.map((t, i) => `<button class="tg" data-i="${i}"><canvas></canvas><span>${esc(t.n)}<small>${KIND[t.k][1]}</small></span></button>`).join("")}</div></div>
     <div class="dragpack" id="dragPack">${packOf(m.name, m.str, 58)}</div>`);
   const btns = [...$("jStage").querySelectorAll(".tg")], cvs = btns.map(b => b.querySelector("canvas")); let done = false, tries = 0;
