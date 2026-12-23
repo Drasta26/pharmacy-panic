@@ -473,7 +473,7 @@ $("btnJob").onclick = () => startJob();
 function home() {
   focusBtns.forEach(b => { b.classList.toggle("on", b.dataset.f === save.focus); b.setAttribute("aria-pressed", b.dataset.f === save.focus); });
   const pool = inFocus(save.focus), met = pool.filter(m => save.form[m.id]).length;
-  $("jobLabel").textContent = !Object.keys(save.form).length ? "Treat patients from the inside" : save.jobBest ? `${met} of ${pool.length} medicines met. Best ${save.jobBest}` : `${met} of ${pool.length} medicines met`;
+  $("jobLabel").textContent = !Object.keys(save.form).length ? "Go inside the patient" : save.jobBest ? `${met} of ${pool.length} medicines met. Best ${save.jobBest}` : `${met} of ${pool.length} medicines met`;
 }
 window.SH.home.push(home); home();
 Object.assign(window.SH, { startJob, packOf, FACETS, mastered, inFocus, PLACE, KIND, lower, body });

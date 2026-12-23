@@ -93,7 +93,8 @@ async function onPost() {
 }
 
 // wiring
-$("btnLeader").onclick = () => openBoard("rush");
+// My stats and the leaderboard share one page with two tabs
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => b.dataset.v === "leader" ? openBoard("rush") : $("btnStats").click());
 $("btnLeaderBack").onclick = () => $("btnHome").click();
 document.querySelectorAll(".lbtab").forEach(b => b.onclick = () => openBoard(b.dataset.t));
 $("btnPost").onclick = onPost;

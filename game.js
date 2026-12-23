@@ -543,8 +543,6 @@ function renderHome() {
   $("challenge").textContent = beat ? `A mate scored ${beat.toLocaleString()} in Rush Hour. Beat them?` : "";
   $("challenge").classList.toggle("show", !!beat);
   $("pipSay").textContent = !save.played ? "New here? Press Play. Three patients, five minutes, no lectures." : st > 1 ? `${st} days in a row! Tap me for a joke.` : "Back again? Good. Tap me for a joke.";
-  $("career").style.display = save.played ? "" : "none";
-  $("career").innerHTML = careerBar();
   window.SH.home.forEach(f => f());
   show("home");
   celebrateLevel(); // in case they levelled up and quit mid-shift
@@ -579,7 +577,6 @@ document.addEventListener("click", e => { if (!e.target.closest("#topics,#btnPra
 $("topics").onclick = e => { const t = e.target.closest(".chip"); if (!t) return; S_topic = t.dataset.t; $("topics").classList.remove("show"); start("practice"); };
 $("luGo").onclick = closeLevel;
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeLevel(); $("topics").classList.remove("show"); $("btnPractice").setAttribute("aria-expanded", false); } });
-$("career").onclick = () => $("btnStats").click();
 $("btnStats").onclick = () => { renderStats(); show("stats"); };
 $("btnStatsBack").onclick = renderHome;
 let quitAt = -9e9;

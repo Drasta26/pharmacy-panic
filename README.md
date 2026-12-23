@@ -13,7 +13,7 @@ Pick a medicine, dive inside the patient, land it on its target and hold its lev
 - **Daily Shift:** ten prescriptions to check. Tap the two things that clash, or hand it out if it's safe. Ten patients, the same for everyone. One scored go, a spoiler-free grid to share, and a streak. You can quit and carry on.
 - **Rush Hour:** three strikes against the clock. Every fifth patient there's a tea break and a choice of power-up. Challenge links work with `?beat=1234`.
 - **Practice:** no timer. By topic, your weak spot, expert only, or your own mistakes. Calculations are typed, with new numbers each time.
-- **My stats:** accuracy by topic, career level and an album of the patients you've looked after.
+- **Scores:** the optional leaderboard, plus accuracy by topic, career level and an album of the patients you've looked after.
 
 ## Content
 49 medicines in `meds.js` (17 mental health, 32 physical health). Their side effects, interactions and half-lives were compared with the UK SmPCs on medicines.org.uk in December 2026. Case choices, checks and tips follow UK practice but were not all individually sourced. The dose stage is a speeded-up model for learning, not a dosing tool.

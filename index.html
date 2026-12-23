@@ -58,16 +58,14 @@
         <button class="big primary" id="btnDaily"><span class="lbl">Daily Shift<small id="dailyLabel"></small></span><span class="week" id="week" aria-label="Daily streak"></span></button>
         <button class="big plum" id="btnMystery"><span class="lbl">Mystery Medicine<small id="mystLabel"></small></span></button>
       </div>
-      <div class="minirow five">
+      <div class="minirow four">
         <button class="tile" id="btnRush"><span><svg class="i"><use href="#i-clock"/></svg></span>Rush Hour<small class="sr" id="rushLabel"></small></button>
         <button class="tile" id="btnPractice" aria-expanded="false"><span><svg class="i"><use href="#i-book"/></svg></span>Practice</button>
         <button class="tile" id="btnForm"><span><svg class="i"><use href="#i-pack"/></svg></span>Formulary</button>
-        <button class="tile" id="btnLeader"><span><svg class="i"><use href="#i-cup"/></svg></span>Leaders</button>
-        <button class="tile" id="btnStats"><span><svg class="i"><use href="#i-chart"/></svg></span>My stats</button>
+        <button class="tile" id="btnStats"><span><svg class="i"><use href="#i-cup"/></svg></span>Scores</button>
         <div class="topics" id="topics"></div>
       </div>
     </div>
-    <button class="career" id="career"></button>
     <div class="ixstrip" aria-label="Interaction watch"></div>
     <p class="disclaimer">For education and fun. UK practice. Always check the current BNF, SmPC and local guidance.</p>
     <div class="phoneshelf" id="homeShelf" aria-hidden="true"></div>
@@ -137,7 +135,8 @@
   <!-- LEADERBOARD -->
   <section id="leader" class="screen">
     <div class="paper">
-      <h2>Leaderboard</h2>
+      <h2>Scores</h2>
+      <div class="lbtabs seg" role="group" aria-label="Show"><button class="" data-v="stats" aria-pressed="false">My stats</button><button class="on" data-v="leader" aria-pressed="true">Leaderboard</button></div>
       <div class="lbtabs"><button class="lbtab on" data-t="rush">Rush Hour</button><button class="lbtab" data-t="daily">Today's shift</button></div>
       <div id="lbBody"></div>
       <p class="lbauth" id="lbAuth"></p>
@@ -148,7 +147,8 @@
   <!-- STATS -->
   <section id="stats" class="screen">
     <div class="paper">
-      <h2>My stats</h2>
+      <h2>Scores</h2>
+      <div class="lbtabs seg" role="group" aria-label="Show"><button class="on" data-v="stats" aria-pressed="true">My stats</button><button class="" data-v="leader" aria-pressed="false">Leaderboard</button></div>
       <div id="statsBody"></div>
       <button class="big soft" id="btnStatsBack" style="justify-content:center">Home</button>
     </div>

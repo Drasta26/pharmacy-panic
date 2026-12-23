@@ -145,7 +145,7 @@ function shelfRow(start, drift) {
 function buildShelves() {
   const rows = (first, n, driftRow) => Array.from({ length: n }, (_, r) => shelfRow((first + r) * 6, r === driftRow)).join("");
   // desktop: a tower each side of the game. The left one ends in the interaction watch screen.
-  $("towerL").innerHTML = rows(0, 5, 2) + `<div class="unitrow"><div class="ixstrip side" aria-label="Interaction watch"></div></div>`;
+  $("towerL").innerHTML = rows(0, 5, 2) + `<div class="unitrow"><div class="behind">${rows(5, 1, 2)}</div><div class="ixstrip side" aria-label="Interaction watch"></div></div>`;
   $("towerR").innerHTML = rows(5, 6, 2);
   // phones: shelves only behind the patient, and one at the foot of the home screen
   $("stageShelves").innerHTML = rows(0, 5, 1);
