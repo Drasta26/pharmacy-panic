@@ -191,7 +191,8 @@ function deal() {
     S.phase = "check";
     $("say").textContent = S.back ? "Me again. Have another look?" : c.say;
     slip.className = "slip rx" + (c.items.length > 2 ? " many" : "");
-    slip.innerHTML = `<p class="howto" id="howto" aria-live="polite"></p><div class="rx-head"><span>${esc(c.kind)}</span>${dots(c)}${c.kind.startsWith("Buying") ? "" : tgt("d", esc(c.date), "date")}</div>
+    slip.innerHTML = `<div class="rx-head"><span>${esc(c.kind)}</span>${dots(c)}${c.kind.startsWith("Buying") ? "" : tgt("d", esc(c.date), "date")}</div>
+      <p class="howto" id="howto" aria-live="polite"></p>
       <div class="rx-pt"><b>${esc(c.name)}</b>${tgt("age", "Age " + c.age)}${c.facts.map((f, i) => tgt("f" + i, esc(f))).join("")}</div>
       <div class="rx-sec"><h4>Already takes</h4><div class="chips">${c.meds.length ? c.meds.map((m, i) => tgt("m" + i, esc(m))).join("") : `<span class="none">No other medicines</span>`}</div></div>
       <div class="rx-sec"><h4>${c.kind.startsWith("Buying") ? "Wants to buy" : "To dispense"}</h4>${c.items.map(([d, sig], i) => `<div class="item">${tgt("r" + i, esc(d), "drug")}${tgt("s" + i, esc(sig), "sig")}</div>`).join("")}</div>`;

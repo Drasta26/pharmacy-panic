@@ -24,7 +24,7 @@ function loop(fn) { const id = ++loopId; let last = performance.now(); (function
 const stopLoop = () => { loopId++; };
 
 // ---------- art ----------
-const INK = "#3d2b25", HEAD = `600 13px Fredoka, Nunito, sans-serif`;
+const INK = "#3d2b25", HEAD = `600 13px Figtree, sans-serif`;
 function sizeCanvas(cv) {
   const r = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
   if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
@@ -316,7 +316,7 @@ function chart(c, [x, y, w, h], g, col, T) {
   function path() { c.beginPath(); g.trail.forEach(([t, v], i) => { const X = px - (g.t - t) * w * .23, yy = Y(v); i ? c.lineTo(X, yy) : c.moveTo(X, yy); }); c.stroke(); }
   const n = g.trail.length, v = n > 4 ? (g.trail[n - 1][1] - g.trail[n - 4][1]) * 9 : 0;
   capsule(c, px, Y(g.C), 1.35, col, clamp(-v, -.7, .7), g.C > g.top ? "wow" : g.C < g.low ? "sad" : "calm");
-  for (const o of g.pops) { const X = x + o.x * w, yy = Y(o.y); if (o.ring) { c.strokeStyle = `rgba(255,111,97,${1 - o.t * 2})`; if (o.t < .5) { c.lineWidth = 3; c.beginPath(); c.arc(X, yy, 14 + o.t * 40, 0, 7); c.stroke(); } } else { c.globalAlpha = Math.min(1, 2.4 - o.t * 2); c.font = `600 15px Fredoka, sans-serif`; c.textAlign = "left"; c.lineWidth = 4; c.strokeStyle = "#fff"; const ty = clamp(yy - 26 - o.t * 16, y + 34, y + h); c.strokeText(o.s, X + 22, ty); c.fillStyle = "#a02a22"; c.fillText(o.s, X + 22, ty); c.globalAlpha = 1; } }
+  for (const o of g.pops) { const X = x + o.x * w, yy = Y(o.y); if (o.ring) { c.strokeStyle = `rgba(255,111,97,${1 - o.t * 2})`; if (o.t < .5) { c.lineWidth = 3; c.beginPath(); c.arc(X, yy, 14 + o.t * 40, 0, 7); c.stroke(); } } else { c.globalAlpha = Math.min(1, 2.4 - o.t * 2); c.font = `600 15px Figtree, sans-serif`; c.textAlign = "left"; c.lineWidth = 4; c.strokeStyle = "#fff"; const ty = clamp(yy - 26 - o.t * 16, y + 34, y + h); c.strokeText(o.s, X + 22, ty); c.fillStyle = "#a02a22"; c.fillText(o.s, X + 22, ty); c.globalAlpha = 1; } }
   c.restore(); rr(c, x + .75, y + .75, w - 1.5, h - 1.5, 16); c.strokeStyle = "#e6cba8"; c.lineWidth = 1.5; c.stroke();
 }
 // The inside view: the medicine at work, tied to the level
@@ -353,7 +353,7 @@ function inside(m, kind, col) {
     for (let i = sparks.length; i--;) if (sparks[i].t > .95) sparks.splice(i, 1);
     // captions
     const n = P.filter(p => !p.off && p.plug > .5).length, cap = hot ? "Overflowing: it's hitting the wrong targets" : n >= 2 ? m.flow[1] : `Not enough: ${m.flow[0]} ${/s$/.test(m.flow[0]) && !/signal$/.test(m.flow[0]) ? "carry" : "carries"} on as before`;
-    c.font = `600 ${w < 340 ? 12.5 : 14}px Fredoka, sans-serif`; c.textAlign = "center"; const cw = Math.min(w - 12, c.measureText(cap).width + 22); c.fillStyle = hot ? "#fff0ec" : "rgba(255,253,248,.94)"; rr(c, x + (w - cw) / 2, y + h - 31, cw, 24, 12); c.fill(); c.fillStyle = hot ? "#a02a22" : INK; c.fillText(cap, x + w / 2, y + h - 14, w - 26);
+    c.font = `600 ${w < 340 ? 12.5 : 14}px Figtree, sans-serif`; c.textAlign = "center"; const cw = Math.min(w - 12, c.measureText(cap).width + 22); c.fillStyle = hot ? "#fff0ec" : "rgba(255,253,248,.94)"; rr(c, x + (w - cw) / 2, y + h - 31, cw, 24, 12); c.fill(); c.fillStyle = hot ? "#a02a22" : INK; c.fillText(cap, x + w / 2, y + h - 14, w - 26);
     c.font = HEAD; c.textAlign = "left"; c.lineWidth = 4; c.strokeStyle = "rgba(255,250,240,.9)"; const lab = `${title(PLACE[m.organ])}: ${lower(m.hit.split("|")[0])}`; c.strokeText(lab, x + 12, y + 19, w - 24); c.fillStyle = INK; c.fillText(lab, x + 12, y + 19, w - 24);
     c.restore(); rr(c, x + .75, y + .75, w - 1.5, h - 1.5, 16); c.strokeStyle = "#e6cba8"; c.lineWidth = 1.5; c.stroke();
   } };

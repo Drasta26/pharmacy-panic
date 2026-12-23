@@ -14,19 +14,17 @@ const streak = () => { let n = todayNo(), s = 0; if (!save.mystLog[n]) n--; whil
 
 let Q = null; // { a: answer, g: guesses, daily, day, over }
 const act = m => `${m.act === "block" ? "Blocks" : "Activates"} ${{ r: "receptor", t: "transporter", e: "enzyme", c: "channel" }[m.hit.split("|")[1]]}`;
-const hrs = h => h < 1.5 ? "1 h" : h < 48 ? `${Math.round(h)} h` : h < 24 * 14 ? `${Math.round(h / 24)} days` : h < 24 * 365 ? `${Math.round(h / 168)} weeks` : "years";
 // g right, y close, r wrong
 function compare(m, a) {
-  const [, k] = m.hit.split("|"), [, ak] = a.hit.split("|"), blk = x => x.act === "block", ratio = m.hours / a.hours;
+  const [, k] = m.hit.split("|"), [, ak] = a.hit.split("|"), blk = x => x.act === "block";
   return [
     [m.area, m.area === a.area ? "g" : m.group === a.group ? "y" : "r"],
     [act(m), k === ak && blk(m) === blk(a) ? "g" : k === ak || !blk(m) && !blk(a) ? "y" : "r"],
     [title(PLACE[m.organ]), m.organ === a.organ ? "g" : "r"],
-    [hrs(m.hours) + (ratio > .87 && ratio < 1.15 ? "" : ratio < 1 ? " ↑" : " ↓"), ratio > .87 && ratio < 1.15 ? "g" : ratio > .5 && ratio < 2 ? "y" : "r"],
     [m.dle, m.dle === a.dle ? "g" : "r"]
   ];
 }
-const HEADS = ["For", "Action", "Where", "Half-life", "Checks"];
+const HEADS = ["For", "Action", "Where", "Checks"];
 function open(daily) {
   const day = todayNo();
   if (daily) { if (save.myst.day !== day) save.myst = { day, g: [] }; Q = { a: answerFor(day), g: save.myst.g, daily, day }; }
@@ -37,9 +35,9 @@ function open(daily) {
 function draw(fresh) {
   const { a, g } = Q, won = g.includes(a.id), wrong = g.filter(id => id !== a.id).length;
   $("mTitle").textContent = Q.daily ? `Mystery Medicine #${Q.day}` : "Mystery Medicine: practice";
-  $("mHow").textContent = g.length ? `${Q.over ? "" : `${GUESSES - g.length} guess${GUESSES - g.length > 1 ? "es" : ""} left`}` : "Guess any medicine. Green is a match, yellow is close, and arrows point to the real half-life.";
-  $("mRows").innerHTML = `<div class="mhead">${HEADS.map(h => `<span>${h}</span>`).join("")}</div>` + (g.length ? "" : `<div class="mblank">${"<i></i>".repeat(GUESSES * 5)}</div>`) + g.map((id, i) => `<div class="mrow ${fresh && i === g.length - 1 ? "fresh" : ""}"><b>${esc(byId[id].name)}</b>${compare(byId[id], a).map(([t, c], j) => `<i class="${c}" style="--d:${j * .16}s">${esc(t)}<em class="sr">${{ g: ", match", y: ", close", r: ", no" }[c]}</em></i>`).join("")}</div>`).join("");
-  const clues = []; if (!won && !Q.over) { if (wrong >= 2) clues.push(`Can cause <b>${esc(a.se[1].toLowerCase())}</b>`); if (wrong >= 3) clues.push(`A patient says <b>“${esc(a.say)}”</b>`); if (wrong >= 5) clues.push(`Starts with <b>${a.name[0]}</b>, ${a.name.replace(/[^a-z]/gi, "").length} letters`); }
+  $("mHow").textContent = g.length ? `${Q.over ? "" : `${GUESSES - g.length} guess${GUESSES - g.length > 1 ? "es" : ""} left`}` : `Type any medicine to start. It is one of ${MEDS.length}. Green is a match, yellow is close.`;
+  $("mRows").innerHTML = `<div class="mhead">${HEADS.map(h => `<span>${h}</span>`).join("")}</div>` + (g.length ? "" : `<div class="mblank">${"<i></i>".repeat(GUESSES * HEADS.length)}</div>`) + g.map((id, i) => `<div class="mrow ${fresh && i === g.length - 1 ? "fresh" : ""}"><b>${esc(byId[id].name)}</b>${compare(byId[id], a).map(([t, c], j) => `<i class="${c}" style="--d:${j * .16}s">${esc(t)}<em class="sr">${{ g: ", match", y: ", close", r: ", no" }[c]}</em></i>`).join("")}</div>`).join("");
+  const clues = []; if (!won && !Q.over) { if (g.some(id => id !== a.id && compare(byId[id], a).every(c => c[1] === "g"))) clues.push("All four match, but it is a <b>different medicine</b>"); if (wrong >= 2) clues.push(`Can cause <b>${esc(a.se[1].toLowerCase())}</b>`); if (wrong >= 3) clues.push(`A patient says <b>“${esc(a.say)}”</b>`); if (wrong >= 5) clues.push(`Starts with <b>${a.name[0]}</b>, ${a.name.replace(/[^a-z]/gi, "").length} letters`); }
   $("mClue").innerHTML = clues.length ? clues.map(c => `<p>${c}</p>`).join("") : ""; $("mClue").classList.toggle("on", !!clues.length);
   $("mPick").style.display = Q.over ? "none" : ""; $("mEnd").innerHTML = "";
   if (Q.over) {
@@ -60,13 +58,29 @@ function guess(id) {
   const c = compare(byId[id], Q.a); c.forEach(([, k], i) => setTimeout(() => beep([{ g: 740, y: 560, r: 300 }[k]], .07, "triangle", .08), i * 160));
   if (won) setTimeout(() => { confetti(); sfx.win(); celebrateLevel(); }, 850); else if (Q.over) setTimeout(sfx.bad, 850);
 }
-function picker() {
-  const v = $("mIn").value.trim().toLowerCase(), all = MEDS.slice().sort((a, b) => a.name.localeCompare(b.name)).filter(m => !Q.g.includes(m.id));
-  const hits = v ? [...all.filter(m => m.name.toLowerCase().startsWith(v)), ...all.filter(m => !m.name.toLowerCase().startsWith(v) && (m.name + " " + m.cls).toLowerCase().includes(v))] : all;
-  $("mList").innerHTML = hits.map(m => `<button data-id="${m.id}">${esc(m.name)}</button>`).join("") || `<p>Not in the formulary. Try another.</p>`; $("mList").scrollTop = 0;
+// No list to browse: names appear only once you type, so a spelling slip never costs a guess
+const FEW = 6;
+function near(a, b) { // letters to change to get from one word to the other
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) row = row.reduce((out, _, j) => (out.push(j ? Math.min(row[j] + 1, out[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1])) : i), out), []);
+  return row[b.length];
 }
-$("mIn").oninput = picker;
-$("mForm").onsubmit = e => { e.preventDefault(); const b = $("mList").querySelector("button"); if ($("mIn").value.trim() && b) guess(b.dataset.id); };
+function matches(v) {
+  const all = MEDS.filter(m => !Q.g.includes(m.id)).sort((a, b) => a.name.localeCompare(b.name)), low = m => m.name.toLowerCase();
+  const hits = [...all.filter(m => low(m).startsWith(v)), ...all.filter(m => !low(m).startsWith(v) && (low(m) + " " + m.cls.toLowerCase()).includes(v))];
+  return hits.length || v.length < 4 ? hits : all.filter(m => near(v, low(m).slice(0, v.length + 1)) <= 2 || near(v, low(m)) <= 2);
+}
+function picker(note) {
+  const v = $("mIn").value.trim().toLowerCase(), hits = v ? matches(v) : [], used = v && MEDS.some(m => Q.g.includes(m.id) && near(v, m.name.toLowerCase()) <= (v.length < 4 ? 0 : 2));
+  const msg = used && !hits.length ? "You have already tried that one." : v && !hits.length ? "That one isn't in the game. Try another." : note === "choose" ? "Tap the one you mean." : "";
+  $("mList").innerHTML = (msg ? `<p>${msg}</p>` : "") + hits.slice(0, FEW).map(m => `<button data-id="${m.id}">${esc(m.name)}</button>`).join("");
+}
+$("mIn").oninput = () => picker();
+$("mForm").onsubmit = e => {
+  e.preventDefault(); const v = $("mIn").value.trim().toLowerCase(); if (!v) return $("mIn").focus();
+  const hits = matches(v), exact = hits.find(m => m.name.toLowerCase() === v), sure = exact || hits.length === 1 && hits[0].name.toLowerCase().startsWith(v) && hits[0];
+  if (sure) guess(sure.id); else picker("choose");
+};
 $("mList").onclick = e => { const b = e.target.closest("button"); if (b) guess(b.dataset.id); };
 $("mBack").onclick = () => window.SH.renderHome();
 $("btnMystery").onclick = () => open(true);

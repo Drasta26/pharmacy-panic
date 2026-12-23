@@ -4,7 +4,7 @@
   --teal:#21a091;--teal-d:#167a6f;--coral:#ff7a6b;--coral-d:#e2554a;--sun:#ffc94d;
   --wood:#d9a066;--wood-d:#b97c43;--paper:#fffdf8;--ok:#22a85a;--bad:#e2554a;
   --px:0;--py:0;
-  --head:"Fredoka","Nunito",system-ui,sans-serif;--body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
+  --head:"Figtree",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
 html,body{height:100%;background:var(--wall);color:var(--ink);font-family:var(--body);overflow:hidden;overscroll-behavior:none}
 button{font:inherit;cursor:pointer;border:0;color:inherit}
 .scene{position:fixed;inset:0;overflow:hidden;z-index:0}
