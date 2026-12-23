@@ -349,5 +349,5 @@ body:has(#game.active,#job.active,#mystery.active) .ixstrip.side .ixmore{visibil
 .fcard.show{animation:veil .22s ease-out}@keyframes veil{from{opacity:0}}
 body:has(.fcard.show) :is(#home,.tower) :is(*,*::before,*::after){animation-play-state:paused!important}
 body:has(#clash.show) .ixstrip :is(.st-a,.st-b,.st-x,.st-cap){transition:none!important}
-#mhClose{position:sticky;bottom:0;flex:none}
+#mhClose{position:sticky;bottom:-8px;flex:none;box-shadow:0 8px 0 10px #fff5e6}
 @media (max-width:374px){#mystery .jtop h2{font-size:.98rem}.mhelp{padding:0 9px;font-size:.8rem}}
