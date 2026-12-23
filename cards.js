@@ -1,4 +1,4 @@
-// Script Happens: counter questions
+// MedSwot: counter questions
 // Counter questions. ok = correct, no and no2 = wrong (order is shuffled at runtime).
 // Keep all three options in the same tone and length: testers could once win by picking the careful one.
 // lvl: 1 = student, 2 = pre-reg / foundation, 3 = newly qualified+, used for difficulty ramp.

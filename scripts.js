@@ -1,4 +1,4 @@
-// Script Happens: prescriptions to check.
+// MedSwot: prescriptions to check.
 // S(id, topic, level, [name, age, sex], what they say, [facts], [already takes], [today's items], danger, actions, pearl, comeback, extra)
 //   items: "Drug strength | directions"
 //   danger: null = safe to hand out. Otherwise every part of the clash. The player taps two of them:

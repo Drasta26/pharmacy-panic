@@ -1,4 +1,4 @@
-// Script Happens: Mystery Medicine (one a day, six guesses) and the Formulary (every medicine you have met)
+// MedSwot: Mystery Medicine (one a day, six guesses) and the Formulary (every medicine you have met)
 (() => {
 "use strict";
 const { save, persist, show, sfx, beep, confetti, shuffle, pick, rnd, esc, icon, obj, num, list, todayNo, untilTomorrow, packOf, FACETS, mastered, inFocus, PLACE, lower, startJob, send, celebrateLevel } = window.SH;
@@ -75,7 +75,7 @@ function draw(fresh) {
 }
 function shareText() {
   const won = Q.g.includes(Q.a.id), sq = { g: "🟩", y: "🟨", r: "⬜" };
-  return `🔎 Script Happens: Mystery Medicine #${Q.day} ${won ? Q.g.length : "X"}/${GUESSES}\n${Q.g.map(id => compare(byId[id], Q.a).map(x => sq[x[1]]).join("")).join("\n")}\n${location.href.split("#")[0].split("?")[0]}`;
+  return `🔎 MedSwot: Mystery Medicine #${Q.day} ${won ? Q.g.length : "X"}/${GUESSES}\n${Q.g.map(id => compare(byId[id], Q.a).map(x => sq[x[1]]).join("")).join("\n")}\n${location.href.split("#")[0].split("?")[0]}`;
 }
 function guess(id) {
   if (Q.over || Q.g.includes(id)) return; Q.g.push(id); const won = id === Q.a.id; Q.over = won || Q.g.length >= GUESSES;

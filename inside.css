@@ -1,4 +1,4 @@
-/* Script Happens: Inside Job, Mystery Medicine, Formulary and the home menu */
+/* MedSwot: Inside Job, Mystery Medicine, Formulary and the home menu */
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ---------- home menu ---------- */
@@ -351,3 +351,10 @@ body:has(.fcard.show) :is(#home,.tower) :is(*,*::before,*::after){animation-play
 body:has(#clash.show) .ixstrip :is(.st-a,.st-b,.st-x,.st-cap){transition:none!important}
 #mhClose{max-width:none;position:sticky;bottom:-8px;flex:none;box-shadow:0 8px 0 10px #fff5e6}
 @media (max-width:374px){#mystery .jtop h2{font-size:.98rem}.mhelp{padding:0 9px;font-size:.8rem}}
+/* the MedSwot logo: two capsules meet at a spark and make an M */
+.brand{display:flex;align-items:center;gap:14px;padding:10px 20px 10px 12px;border-radius:30px;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.62));box-shadow:0 14px 30px rgba(38,60,90,.16),inset 0 0 0 1.5px #fff}
+.brand img{display:block;flex:none;width:76px;height:76px;border-radius:19px;box-shadow:0 8px 18px rgba(48,62,140,.32)}
+#home .brand h1{font-size:clamp(2rem,min(6.2vh,11vw),2.9rem);line-height:1;letter-spacing:-.035em;background:none;color:#0b5c6c;-webkit-text-fill-color:currentColor;filter:none}
+#home .brand h1 span{background:none;color:#5a3fb0;-webkit-text-fill-color:currentColor;filter:none}
+.brand p{font:700 .95rem/1.2 var(--body);color:#46505c;margin-top:5px}
+@media (max-width:350px){.brand{gap:11px;padding-right:15px}.brand img{width:62px;height:62px;border-radius:16px}}

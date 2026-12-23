@@ -1,4 +1,4 @@
-# Script Happens: the pharmacy game
+# MedSwot: the pharmacy game
 
 A warm, funny game for pharmacy students, foundation trainees, and newly qualified and mid-level pharmacists.
 

@@ -1,4 +1,4 @@
-// Script Happens: naturalistic pharmacy art (SVG): real UK packs, dispensary shelving, people, interaction watch, FX
+// MedSwot: naturalistic pharmacy art (SVG): real UK packs, dispensary shelving, people, interaction watch, FX
 (() => {
 "use strict";
 const $ = id => document.getElementById(id);

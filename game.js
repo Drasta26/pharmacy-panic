@@ -504,7 +504,7 @@ function shareText() {
   while (sq.length) rows.push(sq.splice(0, 10).join(""));
   const grid = rows.slice(0, 5).join("\n"), lost = S.dangers - S.caught;
   const line = lost ? `💀 ${lost} patient${lost > 1 ? "s" : ""} left saying "Lovely, thanks! See you next month."` : S.wrong.length ? "No dangerous script got past me." : "Nobody was harmed. Not even me.";
-  return `💊 Script Happens ${S.mode === "daily" ? `#${S.day} ${S.right}/${S.answered}${S.ms ? ` in ${clock(S.ms)}` : ""}` : `Overtime ${S.score.toLocaleString()} · ${S.answered} patients`}${S.mode === "daily" && st > 1 ? ` · ${st}-day streak` : ""}\n${grid}\n${line}\n${url}`;
+  return `💊 MedSwot ${S.mode === "daily" ? `#${S.day} ${S.right}/${S.answered}${S.ms ? ` in ${clock(S.ms)}` : ""}` : `Overtime ${S.score.toLocaleString()} · ${S.answered} patients`}${S.mode === "daily" && st > 1 ? ` · ${st}-day streak` : ""}\n${grid}\n${line}\n${url}`;
 }
 async function share() {
   const text = shareText();

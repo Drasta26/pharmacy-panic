@@ -1,4 +1,4 @@
-// Script Happens: optional leaderboard. Play works fully without signing in.
+// MedSwot: optional leaderboard. Play works fully without signing in.
 (() => {
 "use strict";
 const $ = id => document.getElementById(id);

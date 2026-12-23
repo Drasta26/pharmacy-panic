@@ -1,4 +1,4 @@
-// Script Happens: Inside Job. Treat a patient from the inside:
+// MedSwot: Inside Job. Treat a patient from the inside:
 // choose the medicine, land it on its target, hold its level in the window, warn about side effects, book the checks.
 (() => {
 "use strict";
@@ -447,7 +447,7 @@ function finishShift() {
 function shareJob() {
   const url = location.href.split("#")[0].split("?")[0], bad = J.log.find(l => !l.good);
   const rows = J.log.map(l => `${l.good ? "🙂" : "🚑"} ${"⭐".repeat(l.stars) || "💀"} ${FACETS.map(([k]) => l.f[k] ? "🟩" : "🟥").join("")}`);
-  return `🧬 Script Happens: Inside Job ${J.score}/${J.log.length * 100}\n${rows.join("\n")}\n${bad ? byId[bad.id].lose : "Three patients in. Three patients out. Alive."}\n${url}`.replace("Three patients in. Three patients out. Alive.", J.log.length === 3 ? "Three patients in. Three patients out. Alive." : byId[J.log[0].id].win);
+  return `🧬 MedSwot: Inside Job ${J.score}/${J.log.length * 100}\n${rows.join("\n")}\n${bad ? byId[bad.id].lose : "Three patients in. Three patients out. Alive."}\n${url}`.replace("Three patients in. Three patients out. Alive.", J.log.length === 3 ? "Three patients in. Three patients out. Alive." : byId[J.log[0].id].win);
 }
 function leave() { stopLoop(); if (M) { M.key = null; clearTimeout(M.sh); } M = J = null; $("jStage").innerHTML = ""; window.SH.renderHome(); }
 

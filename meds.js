@@ -1,4 +1,4 @@
-// Script Happens: the medicines. One entry feeds the Ward Round, Mystery Medicine and the Formulary.
+// MedSwot: the medicines. One entry feeds the Ward Round, Mystery Medicine and the Formulary.
 // M(id, name, strength, group, area, class, legal, { ... })
 //   group   mh = mental health, ph = physical health
 //   legal   POM, CD (controlled drug) or P (pharmacy packs exist)
