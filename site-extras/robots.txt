@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://medswot.bimuti.com/sitemap.xml

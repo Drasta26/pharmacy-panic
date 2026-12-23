@@ -52,3 +52,9 @@ create policy "signed-in users add their own" on scores for insert with check (a
 4. Put the project URL and the public anon key in `config.js`.
 
 Note: scores are submitted from the browser, so a determined cheat could fake one. Moderate names and scores in the Supabase table view if needed.
+
+## Website (medswot.bimuti.com)
+- `.github/workflows/pages.yml` builds and publishes the site on every push to `main`, once this repository is public. `build.sh` lists exactly which files go out; `site-extras/` holds the icons, link preview, 404 page and `CNAME`.
+- DNS lives in Cloudflare (bimuti.com): `CNAME medswot -> drasta26.github.io`.
+- `ask.js` is Ask and Support. Ask matches ready-made answers from `meds.js`, `clash.js` and its own `TOPICS` on the visitor's device: no AI model, no key, nothing sent. After changing it, run `node ask.test.js`.
+- The font is Figtree, self-hosted (SIL Open Font License, see `figtree-LICENSE.txt`).

@@ -1,3 +1,4 @@
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(figtree.woff2) format("woff2")}
 /* MedSwot */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;min-width:0}
 :root{--cream:#fff6ea;--wall:#ffeedd;--ink:#3d2b25;--mut:#8a6f63;

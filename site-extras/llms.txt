@@ -1,0 +1,11 @@
+# MedSwot
+
+> MedSwot (medswot.bimuti.com) is a free pharmacy game for students, trainees and pharmacists in the UK. Made with AI, for education and fun only. It may contain errors and is not for real patient care.
+
+- Inside Job: treat a patient from the inside.
+- Daily Shift: ten prescriptions to check each day.
+- Mystery Medicine: one hidden medicine a day, six guesses.
+- Practice, Formulary and Interaction watch.
+- No sign-up, adverts or trackers.
+
+Made by [Bimuti](https://bimuti.com/). Contact: contact@bimuti.com
