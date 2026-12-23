@@ -17,8 +17,8 @@ const TOPICS = [
   ["support", /\b(donat\w*|ko-?fi|chip in|tip|fund|support (medswot|you|the game|this))\b/, "MedSwot is free. If it helps you, you can chip in on Ko-fi or share it with a colleague.", ["Support MedSwot", "#support"]],
   ["contact", /\b(contact|e-?mail|human|someone|support|complain\w*|complaint|report|bug|broken|not working|doesn'?t work|mistakes?|errors?|wrong|phone|telephone|call you|feedback|suggest\w*|get in touch|reach you|help me)\b/,
     "You can reach us at contact@bimuti.com. If you've spotted a mistake in the game, please tell us which medicine or question.", MAIL],
-  ["mystery", /\b(mystery|six guesses|wordle|guess(es|ing)?|yellow|green)\b/,
-    "Mystery Medicine hides one medicine a day. You have six guesses. Each guess compares your medicine with the hidden one: what it's used for, how it works, where it acts and the main check. Green is a match and yellow is close. Extra clues appear after two, three and five wrong guesses."],
+  ["mystery", /\b(mystery|culprit|detective|extra clues?|three patients)\b/,
+"In Mystery Medicine, a patient has a new problem and one medicine in their bag is causing it. Tap the culprit, then choose what to do. You start with three stars, and an extra clue or a wrong tap costs one. There are three new patients a day."],
   ["job", /\b(inside job|go(ing)? inside|aim|target|safe window|dose stage)\b/,
     "Inside Job is the main game. Choose a medicine for the patient, aim it at the right target in the body, hold its level in the safe window, warn about side effects, then pick the checks. There are three patients in a round."],
   ["daily", /\b(daily( shift)?|streak|overtime|rush( hour)?|ten patients|shift)\b/,
@@ -34,7 +34,7 @@ const TOPICS = [
   ["name", /\b(name|swot|mean(s|ing)?)\b/, "A swot is British slang for someone who studies hard. MedSwot is for people who swot up on medicines."],
   ["price", /\b(free|cost\w*|price\w*|pay|paid|subscription)\b/, "MedSwot is free, with no sign-up and no adverts."],
   ["install", /\b(install|download|app store|google play|iphone|android|home screen)\b/, "MedSwot runs in your web browser on a phone, tablet or computer. There's nothing to download."],
-  ["about", /\b(medswot|this game|the game|play|how do i|what is this|start|games?|modes?)\b/, "MedSwot is a pharmacy game for students, trainees and pharmacists. Play Inside Job to treat patients from the inside, Daily Shift for ten prescriptions to check, or Mystery Medicine for one hidden medicine a day."],
+  ["about", /\b(medswot|this game|the game|play|how do i|what is this|start|games?|modes?)\b/, "MedSwot is a pharmacy game for students, trainees and pharmacists. Play Inside Job to treat patients from the inside, Daily Shift for ten prescriptions to check, or Mystery Medicine to find which medicine is causing a problem."],
   ["thanks", /\b(thanks?|thank you|cheers|bye|goodbye|great|perfect)\b/, "You're welcome. Happy swotting."],
   ["hello", /^(hi+|hello|hey|good (morning|afternoon|evening))\b/, "Hello. Ask me about the game, a medicine in it, or a pair that clashes."]
 ];

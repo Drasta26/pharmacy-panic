@@ -145,19 +145,6 @@
 /* ---------- mystery ---------- */
 #mystery .jtop h2{flex:1;font-size:1.25rem;padding-right:48px}
 .mscroll{flex:1 1 auto;width:100%;overflow-y:auto;padding:0 12px 8px;min-height:0}
-.mhow{font:700 .94rem/1.35 var(--body);text-align:center;color:#4d3a30;margin:0 0 6px}
-.mhead,.mrow{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.mhead span{font:800 .76rem var(--body);text-align:center;color:#5d483e}
-.mrow{margin-top:5px}.mrow b{grid-column:1/-1;font:700 .95rem/1.1 var(--head)}
-.mrow i{font:700 .76rem/1.12 var(--head);min-height:44px;border-radius:11px;display:grid;place-items:center;text-align:center;padding:3px 2px;color:#fff;overflow-wrap:break-word;hyphens:auto;position:relative}
-.mrow i.g{background:#157446}.mrow i.y{background:#ffc94d;color:#3a2600}.mrow i.r{background:#e5d8c7;color:#4d3a30}
-.mrow.fresh i{animation:flip .45s var(--d) backwards}@keyframes flip{from{transform:rotateX(90deg)}}
-.mclue p{background:#efe6fa;border-radius:13px;padding:7px 12px;font:700 .94rem/1.35 var(--body);margin-top:6px;box-shadow:inset 0 0 0 1.5px #b99ad9}
-.mpick{flex:0 1 46%;min-height:170px;width:100%;background:var(--paper);border-radius:24px 24px 0 0;padding:12px 12px 0;display:flex;flex-direction:column;box-shadow:0 -6px 20px rgba(61,43,37,.12)}
-.mpick form{display:flex;gap:8px;flex:none}.mpick input{flex:1;font:700 1rem var(--body);border:2px solid #b99a76;border-radius:14px;padding:0 12px;min-height:48px;background:#fff;color:var(--ink)}.mpick input:focus{outline:3px solid #8a63b8;border-color:#6b4597}
-.mpick .big{width:auto;margin:0;padding:0 16px;min-height:48px;background:linear-gradient(180deg,#8a63b8,#6b4597)}
-.mlist{flex:1;overflow-y:auto;display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start;padding:10px 0 14px}
-.mlist button{background:#fff3e0;border-radius:13px;padding:0 12px;min-height:44px;font:700 .95rem var(--head);box-shadow:inset 0 0 0 1.5px #dfc29b}.mlist p{font-weight:700}
 .mend:not(:empty){background:var(--paper);border-radius:22px;padding:14px;margin-bottom:10px;box-shadow:0 5px 0 #f0d3b5;display:flex;flex-direction:column}
 .mwin{display:flex;gap:14px;align-items:center}.mwin h2{text-align:left;font-size:1.4rem}.mwin p{font:700 .98rem/1.35 var(--body);margin-top:3px}
 
@@ -319,31 +306,15 @@ body:has(#game.active,#job.active,#mystery.active) .ixstrip.side .ixmore{visibil
 @media (max-width:780px){.howto{font-size:.9rem;padding:7px 4px}#home:has(.challenge.show) .pip-wrap{display:none}}
 @media (max-width:374px),(max-height:600px){.howto{font-size:.84rem;line-height:1.2;padding:4px;margin-bottom:2px}}
 /* Mystery Medicine: one screen, type your guess; matching names sit above the box, clear of the keyboard */
-.mpick{flex:none;min-height:0;padding:10px 12px max(12px,env(safe-area-inset-bottom))}
-.mlist{flex:none;overflow:visible;padding:0;gap:6px}.mlist:not(:empty){padding-bottom:9px}.mlist p{width:100%;margin:0}
-.mpick input{font-size:1.06rem}
-.mrow i{font-size:.86rem;min-height:42px}
-@media (max-height:700px){.mrow i{min-height:34px;font-size:.8rem}.mrow{margin-top:4px}.mclue p{padding:5px 10px;font-size:.88rem;margin-top:4px}}
 @media (max-width:780px) and (max-height:629px){#home:has(.challenge.show) .ixgo{display:none}}
-@media (max-height:480px) and (orientation:landscape){.mpick{justify-content:flex-end}}
-.mrow i{hyphens:manual}
 /* the logo always sits on one line */
 #home h1{white-space:nowrap;font-size:clamp(2rem,min(6.2vh,10.6vw),2.9rem);font-weight:800}
 @media (max-width:350px){.counter .says p{font-size:.95rem;line-height:1.28}}
 /* Mystery Medicine: how to play */
 #mystery .jtop h2{padding-right:0;text-align:center;font-size:1.12rem}
 .mhelp{flex:none;min-height:40px;padding:0 12px;border-radius:20px;background:#efe6fa;color:#55327f;font:700 .86rem var(--head);box-shadow:inset 0 0 0 1.5px #b99ad9}
-.mkey{display:flex;justify-content:center;gap:6px;margin:0 0 7px}
-.mkey i{font:700 .8rem var(--body);padding:4px 11px;border-radius:12px}
-.mkey .g,.mex li.g::before{background:#157446;color:#fff}.mkey .y,.mex li.y::before{background:#ffc94d;color:#3a2600}.mkey .r,.mex li.r::before{background:#e5d8c7;color:#4d3a30}
-.mex{background:#fffdf8;border-radius:18px;padding:11px 11px 12px;box-shadow:inset 0 0 0 1.5px #e4cfae}
-.mex h3{font:700 1rem var(--head);text-align:center;color:#55327f;margin-bottom:6px}
-.mex ul{list-style:none;padding:0;margin:9px 0 7px;display:grid;gap:5px}.mex li{display:flex;gap:9px;align-items:flex-start;font:600 .93rem/1.3 var(--body)}
-.mex li::before{content:"";flex:none;width:15px;height:15px;border-radius:5px;margin-top:2px;box-shadow:inset 0 0 0 1px rgba(61,43,37,.18)}
-.mex p{font:600 .95rem/1.3 var(--body);text-align:center}
 .mh p{font:600 .96rem/1.4 var(--body);margin:6px 0 9px}.mh dl{width:100%;margin:0 0 8px}.mh dt{font:700 .96rem var(--head);color:#0e6457;margin-top:7px}.mh dd{margin:0;font:600 .93rem/1.36 var(--body)}
 #mHelp{z-index:12}
-@media (max-height:600px){.mhow{font-size:.86rem;margin-bottom:4px}.mex{padding:7px 9px}.mex li,.mex p{font-size:.85rem}.mex ul{gap:3px;margin:6px 0 5px}.mkey{margin-bottom:5px}.mh dd,.mh p{font-size:.86rem}}
 /* while a details page is open, everything behind it is grey, soft and still; closing it brings the page back */
 .fcard{background:rgba(128,121,115,.62);-webkit-backdrop-filter:grayscale(1) blur(5px);backdrop-filter:grayscale(1) blur(5px)}
 .fcard.show{animation:veil .22s ease-out}@keyframes veil{from{opacity:0}}
@@ -378,3 +349,32 @@ body:has(#clash.show) .ixstrip :is(.st-a,.st-b,.st-x,.st-cap){transition:none!im
 .boxtop h2{font-size:1.32rem;white-space:nowrap}#askIn:focus,#askIn:focus-visible{outline:none;box-shadow:none}
 @media (max-width:780px) and (max-height:700px){#home .pip-wrap{display:none}#home .sign{margin-top:auto;margin-bottom:12px}}
 @media (max-width:780px) and (min-height:701px) and (max-height:880px){#home .menu .tile{min-height:0;padding-top:8px;padding-bottom:8px}#home .helprow{margin-top:8px}}
+/* Mystery Medicine: which medicine did it? */
+#mystery .jtop h2{flex:1;white-space:nowrap}#mBody{max-width:560px;margin:0 auto}#mBody,.mside{display:flex;flex-direction:column;gap:10px}
+.mstars{font-size:1.15rem;letter-spacing:1px;color:#b3700a;white-space:nowrap}.mstars i{font-style:normal;color:#dccbb4}
+.mcase{display:flex;gap:12px;align-items:center;background:var(--paper);border-radius:20px;padding:10px 14px;box-shadow:0 4px 0 #f0d3b5}
+.mface{flex:none;width:84px}.mface svg{display:block;width:100%;height:auto}
+.msay{font:600 1rem/1.35 var(--body);color:#4d3a30}.mwho{font:600 .86rem var(--body);color:#6b554a;margin-top:3px}.mcase h3{font:800 1.2rem/1.2 var(--head);color:#9c2b22;margin-top:2px}
+.mask{font:700 1.06rem var(--head);text-align:center;color:#55327f}
+.mbag{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mbag button{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 8px 9px 11px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 2px #dcc9ec,0 3px 0 #d9c6e8;color:#5b473c;text-align:left;font:600 .86rem/1.25 var(--body)}
+.mbag button>:first-child{flex:none}.mbag button span{min-width:0}.mbag button b{display:block;font:700 1rem/1.15 var(--head);color:#3d2b25}
+.mbag button:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #8a63b8}
+.mbag button:disabled{opacity:1}.mbag .out,.mbag.solved button:not(.guilty){opacity:.42;filter:grayscale(1);box-shadow:inset 0 0 0 2px #ddd3c6}
+.mbag .guilty{box-shadow:inset 0 0 0 3px #c9281f,0 6px 16px rgba(201,40,31,.28);animation:caught .5s}@keyframes caught{30%{transform:scale(1.1) rotate(-3deg)}60%{transform:scale(1.05) rotate(3deg)}}
+.mnote:empty{display:none}.mnote p{border-radius:14px;padding:9px 13px;font:600 .97rem/1.38 var(--body)}.mnote .no{background:#fdebe7;color:#5f1a13;box-shadow:inset 0 0 0 1.5px #eeb2a7}.mnote .yes{background:#e4f5ea;color:#0f4a2c;box-shadow:inset 0 0 0 1.5px #9bd1b0}
+.mclues{list-style:none;margin:0;padding:0;display:grid;gap:6px}.mclues li{background:#efe6fa;border-radius:14px;padding:9px 13px;font:600 1rem/1.38 var(--body);color:#3a2358;box-shadow:inset 0 0 0 1.5px #cdb6e8;animation:up .25s}
+.mmore{align-self:center;min-height:44px;padding:0 20px;border-radius:22px;background:#fff;color:#55327f;font:700 1rem var(--head);box-shadow:inset 0 0 0 2px #b99ad9}.mmore small{font:600 .84rem var(--body);margin-left:7px;color:#6b554a}
+.mfix{display:grid;gap:7px}.mfix button{min-height:50px;padding:9px 15px;border-radius:16px;text-align:left;background:#fff;color:#3d2b25;font:700 1rem/1.3 var(--body);box-shadow:inset 0 0 0 2px #dcc9ec,0 3px 0 #d9c6e8}.mfix .out{opacity:.45;box-shadow:inset 0 0 0 2px #ddd3c6}
+.mwhy{background:var(--paper);border-radius:18px;padding:12px 15px;font:600 1rem/1.42 var(--body);box-shadow:0 4px 0 #f0d3b5}.mwhy p+p{margin-top:6px}#mNext{align-self:center;width:100%;justify-content:center;margin:0}
+#mystery .mend{gap:8px}.mend h2,.mtotal{text-align:center}.mtotal{font:700 1.1rem var(--head);color:#55327f}.mend ul{list-style:none;margin:4px 0;padding:0;display:grid;gap:6px}.mend li{display:flex;align-items:center;gap:11px;background:#fff;border-radius:14px;padding:6px 12px}.mend li div{flex:1;min-width:0}.mend li b{display:block;font:700 1rem var(--head)}.mend li span:not(.mstars){font:600 .9rem var(--body);color:#5b473c}
+.mh ol{margin:0 0 9px;padding-left:22px;font:600 1rem/1.5 var(--body)}
+@media (max-width:374px){#mystery .jtop{gap:6px}.mstars{font-size:.98rem;letter-spacing:0}.mface{width:66px}}
+@media (max-height:700px){#mBody{gap:7px}.mface{width:66px}.mcase{padding:7px 12px}.msay{font-size:.93rem}.mcase h3{font-size:1.08rem}.mbag button{padding:5px 6px 5px 8px;gap:8px}.mside{gap:7px}.mclues li,.mnote p{padding:7px 11px;font-size:.93rem}.mfix button{min-height:44px;padding:7px 13px;font-size:.95rem}.mwhy{padding:9px 13px;font-size:.95rem}}
+@media (max-height:480px) and (orientation:landscape){.mscroll,#mystery .jtop{width:100%!important;align-self:center}#mBody:has(.mside){max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
+@media (max-width:374px){.mbag button{font-size:.78rem}.mbag button b{font-size:.86rem}}
+@media (max-width:780px) and (max-height:600px){.mside.noted :is(.msay,.mwho){display:none}.mside.noted .mface{width:44px}.mside.noted .mface svg{height:44px}}
+#mystery .mhelp{font:800 1.2rem var(--head);padding:0;width:44px;color:#55327f}
+@media (max-width:430px){.mbag button{gap:7px;padding-left:8px;padding-right:5px}.mbag button>:first-child{zoom:.84}.mbag button b{font-size:.94rem;letter-spacing:-.01em}}
+@media (max-width:374px){.mbag button b{font-size:.84rem}.mbag button>:first-child{zoom:.7}}
+@media (max-width:780px) and (max-height:600px){.mside.noted .mask{display:none}.mbag button{padding-top:3px;padding-bottom:3px}.mclues{gap:4px}.mclues li,.mnote p{padding:5px 10px;font-size:.89rem;line-height:1.3}}

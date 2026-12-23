@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MedSwot: the pharmacy game</title>
-<meta name="claude:search" content="A warm, illustrated game for pharmacy students and pharmacists. Inside Job: treat a patient from the inside, land the medicine on its target and hold its level in the safe window. Mystery Medicine: one a day, six guesses. Plus a daily shift of prescriptions to check, with overtime if you want more, and a formulary to collect, with a mental health or physical health focus.">
-<meta name="description" content="MedSwot: a funny pharmacy game. Treat patients from the inside, crack the mystery medicine, check the script. For students, trainees and pharmacists.">
+<meta name="claude:search" content="A warm, illustrated game for pharmacy students and pharmacists. Inside Job: treat a patient from the inside, land the medicine on its target and hold its level in the safe window. Mystery Medicine: three patients a day, each with a new problem. Work out which of their medicines is causing it and what to do. Plus a daily shift of prescriptions to check, with overtime if you want more, and a formulary to collect, with a mental health or physical health focus.">
+<meta name="description" content="MedSwot: a funny pharmacy game. Treat patients from the inside, find the medicine behind the problem, check the script. For students, trainees and pharmacists.">
 <link rel="canonical" href="https://medswot.bimuti.com/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="MedSwot"><meta property="og:locale" content="en_GB"><meta property="og:url" content="https://medswot.bimuti.com/">
 <meta property="og:image" content="https://medswot.bimuti.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="MedSwot: the pharmacy game">
@@ -105,9 +105,8 @@
 
   <!-- MYSTERY MEDICINE -->
   <section id="mystery" class="screen">
-    <div class="jtop"><button class="tb" id="mBack" aria-label="Home"><svg class="i"><use href="#i-x"/></svg></button><h2 id="mTitle"></h2><button class="mhelp" id="mHelpBtn">How to play</button></div>
-    <div class="mscroll" id="mScroll"><p class="mhow" id="mHow"></p><div class="mend" id="mEnd"></div><div class="mrows" id="mRows"></div><div class="mclue" id="mClue" aria-live="polite"></div></div>
-    <div class="mpick" id="mPick"><div class="mlist" id="mList" aria-live="polite"></div><form id="mForm"><input id="mIn" placeholder="Type a medicine" aria-label="Type a medicine or a class" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="big primary mid">Guess</button></form></div>
+    <div class="jtop"><button class="tb" id="mBack" aria-label="Home"><svg class="i"><use href="#i-x"/></svg></button><h2 id="mTitle"></h2><span id="mStars"></span><button class="tb mhelp" id="mHelpBtn" aria-label="How to play">?</button></div>
+    <div class="mscroll" id="mScroll"><div id="mBody"></div></div>
   </section>
 
   <div class="fcard" id="mHelp"></div>
@@ -212,6 +211,7 @@
 <script src="game.js"></script>
 <script src="leaderboard.js"></script>
 <script src="clinic.js"></script>
+<script src="cases.js"></script>
 <script src="mystery.js"></script>
 <script src="clash.js"></script>
 <script src="ask.js"></script>

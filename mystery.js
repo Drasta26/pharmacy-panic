@@ -1,113 +1,93 @@
-// MedSwot: Mystery Medicine (one a day, six guesses) and the Formulary (every medicine you have met)
+// MedSwot: Mystery Medicine (three patients a day: which medicine did it?) and the Formulary (every medicine you have met)
 (() => {
 "use strict";
-const { save, persist, show, sfx, beep, confetti, shuffle, pick, rnd, esc, icon, obj, num, list, todayNo, untilTomorrow, packOf, FACETS, mastered, inFocus, PLACE, lower, startJob, send, celebrateLevel } = window.SH;
+const { save, persist, show, sfx, buzz, confetti, shuffle, rnd, esc, icon, obj, num, list, todayNo, untilTomorrow, packOf, FACETS, mastered, inFocus, PLACE, lower, startJob, send, celebrateLevel } = window.SH, FX = window.FX;
 const MEDS = window.MEDS, TESTS = window.TESTS, byId = Object.fromEntries(MEDS.map(m => [m.id, m])), $ = id => document.getElementById(id);
-const title = s => s[0].toUpperCase() + s.slice(1), GUESSES = 6;
+const title = s => s[0].toUpperCase() + s.slice(1);
 
-// save.myst: today's guesses. save.mystLog: day -> guesses taken (0 = beaten by it)
-save.mystLog = Object.fromEntries(Object.entries(obj(save.mystLog)).filter(([, v]) => Number.isInteger(v) && v >= 0 && v <= GUESSES));
-save.myst = obj(save.myst); save.myst = { day: num(save.myst.day), g: list(save.myst.g).filter(id => byId[id]).slice(0, GUESSES) };
-const ORDER = shuffle(MEDS, rnd(20261201)); // same medicine for everyone on the same day
-const answerFor = day => ORDER[((day % ORDER.length) + ORDER.length) % ORDER.length];
+const CASES = window.CASES, caseOf = Object.fromEntries(CASES.map(c => [c.id, c])), DAILY = 3, STARS = 3;
+
+// save.myst: today's stars, one per finished case. save.mystLog: day -> 1 + stars (older entries: guesses taken).
+save.mystLog = Object.fromEntries(Object.entries(obj(save.mystLog)).filter(([, v]) => Number.isInteger(v) && v >= 0 && v <= DAILY * STARS + 1));
+save.myst = obj(save.myst); save.myst = { day: num(save.myst.day), s: list(save.myst.s).filter(n => Number.isInteger(n) && n >= 0 && n <= STARS).slice(0, DAILY) };
+const ORDER = shuffle(CASES, rnd(20261223)); // the same three cases for everyone on the same day
+const casesFor = day => Array.from({ length: DAILY }, (_, i) => ORDER[(((day * DAILY + i) % ORDER.length) + ORDER.length) % ORDER.length]);
 const streak = () => { let n = todayNo(), s = 0; if (!save.mystLog[n]) n--; while (save.mystLog[n]) { s++; n--; } return s; };
+const stars = n => `<span class="mstars" role="img" aria-label="${n} of ${STARS} stars">${"★".repeat(n)}<i>${"★".repeat(STARS - n)}</i></span>`;
 
-let Q = null; // { a: answer, g: guesses, daily, day, over }
-const act = m => `${m.act === "block" ? "Blocks" : "Activates"} ${{ r: "receptor", t: "transporter", e: "enzyme", c: "channel" }[m.hit.split("|")[1]]}`;
-// g right, y close, r wrong
-function compare(m, a) {
-  const [, k] = m.hit.split("|"), [, ak] = a.hit.split("|"), blk = x => x.act === "block";
-  return [
-    [m.area, m.area === a.area ? "g" : m.group === a.group ? "y" : "r"],
-    [act(m), k === ak && blk(m) === blk(a) ? "g" : k === ak || !blk(m) && !blk(a) ? "y" : "r"],
-    [title(PLACE[m.organ]), m.organ === a.organ ? "g" : "r"],
-    [m.dle === "None routine" ? "No routine tests" : m.dle, m.dle === a.dle ? "g" : "r"]
-  ];
+let Q = null; // { daily, day, deck, i, got: [stars] }
+let K = null; // this case: { c, bag, clues, stars, out: [ruled out], step: who | fix | done, tried: [fixes ruled out], fixes }
+function open(daily) {
+  const day = todayNo();
+  if (daily) { if (save.myst.day !== day) save.myst = { day, s: [] }; Q = { daily, day, deck: casesFor(day), got: save.myst.s }; }
+  else { const today = casesFor(day); Q = { daily: false, deck: shuffle(CASES.filter(c => !today.includes(c))).slice(0, DAILY), got: [] }; }
+  show("mystery");
+  if (Q.got.length >= DAILY) end(); else begin();
 }
-const HEADS = ["Used for", "How it works", "Acts in", "Main check"];
-const heads = () => `<div class="mhead">${HEADS.map(h => `<span>${h}</span>`).join("")}</div>`;
-const cells = (m, a) => compare(m, a).map(([t, c], j) => `<i class="${c}" style="--d:${j * .16}s">${esc(t)}<em class="sr">${{ g: ", match", y: ", close", r: ", no match" }[c]}</em></i>`).join("");
-const KEY = `<div class="mkey"><i class="g">Match</i><i class="y">Close</i><i class="r">No match</i></div>`;
-// Worked examples: [guess, hidden, what each of the four boxes tells you]. The second is for days when the first would give the answer away.
-const EXAMPLES = [
-  ["metformin", "atorvastatin", ["Not diabetes, but still a physical health medicine", "It also blocks an enzyme", "It also acts in the liver", "Its main check isn't kidney and salts"]],
-  ["salbutamol", "codeine", ["Not breathing, but still a physical health medicine", "It also activates a receptor", "It doesn't act in the airways", "It also needs no routine tests"]]
-];
-function example() {
-  const [m, a, says] = EXAMPLES.find(e => !e.slice(0, 2).includes(Q.a.id)), hit = compare(byId[m], byId[a]);
-  return `<div class="mex"><h3>Example: you guess ${esc(byId[m].name)}</h3>${heads()}<div class="mrow">${cells(byId[m], byId[a])}</div><ul>${says.map((s, i) => `<li class="${hit[i][1]}">${s}</li>`).join("")}</ul><p>So the hidden medicine could be <b>${esc(byId[a].name)}</b>.</p></div>`;
+function begin() {
+  const c = Q.deck[Q.got.length], r = Q.daily ? rnd(Q.day * 10 + Q.got.length) : Math.random;
+  K = { c, bag: shuffle(c.bag, r), fixes: shuffle(c.fixes, r), clues: 1, stars: STARS, out: [], tried: [], step: "who", note: "" };
+  draw();
+}
+const face = mood => FX.personFor({ name: K.c.who[0], age: K.c.who[1], sex: K.c.who[2], id: K.c.id }, mood);
+function draw() {
+  const { c, step } = K, guilty = c.bag[0], solved = step !== "who";
+  $("mTitle").textContent = `${Q.daily ? "Patient" : "Practice"} ${Q.got.length + (step === "done" ? 0 : 1)} of ${DAILY}`;
+  $("mBody").innerHTML = `<div class="mside${K.note ? " noted" : ""}"><div class="mcase"><div class="mface">${face(step === "done" ? "happy" : solved ? "shock" : "sad")}</div><div><p class="msay">“${esc(c.say)}”</p><p class="mwho">${esc(c.who[0])}, ${c.who[1]}</p><h3>${esc(c.problem)}</h3></div></div>
+    ${solved ? "" : `<p class="mask">One of these is causing it. Which one?</p>`}
+    <div class="mbag${solved ? " solved" : ""}">${K.bag.map((m, i) => { const out = K.out.includes(m), it = solved && m === guilty; return `<button data-i="${i}" class="${out ? "out" : it ? "guilty" : ""}" ${solved || out ? "disabled" : ""} aria-label="${esc(m[0])} ${esc(m[1])}${out ? ", ruled out" : it ? ", the culprit" : ""}">${packOf(m[0], m[1], 46)}<span><b>${esc(m[0])}</b>${esc(m[1])}</span></button>`; }).join("")}</div></div>
+    <div class="mside">    <div class="mnote" aria-live="polite">${K.note}</div>
+    ${step === "who" ? `<ol class="mclues">${c.clues.slice(0, K.clues).map(t => `<li>${esc(t)}</li>`).join("")}</ol>${K.clues < c.clues.length ? `<button class="mmore" id="mMore">Another clue<small>costs a star</small></button>` : ""}`
+    : step === "fix" ? `<p class="mask">Now what do you do?</p><div class="mfix">${K.fixes.map((f, i) => `<button data-i="${i}" ${K.tried.includes(f) ? `class="out" disabled` : ""}>${esc(f[0])}</button>`).join("")}</div>`
+    : `<div class="mwhy"><p><b>${esc(c.fixes[0][0])}.</b></p><p>${esc(c.why)}</p></div><button class="big primary mid" id="mNext">${Q.got.length < DAILY ? "Next patient" : "See how you did"}</button>`}</div>`;
+  $("mStars").innerHTML = stars(K.stars);
+  if ($("mMore")) $("mMore").onclick = () => { lose(); K.clues++; K.note = ""; draw(); sfx.tap && sfx.tap(); };
+  if ($("mNext")) $("mNext").onclick = () => { if (Q.got.length < DAILY) begin(); else end(); $("mScroll").scrollTop = 0; };
+  document.querySelectorAll(".mbag button").forEach(b => b.onclick = () => accuse(+b.dataset.i));
+  document.querySelectorAll(".mfix button").forEach(b => b.onclick = () => act(+b.dataset.i));
+}
+const lose = () => { K.stars = Math.max(0, K.stars - 1); };
+const said = (cls, head, text) => `<p class="${cls}"><b>${esc(head)}</b> ${esc(text)}</p>`;
+function accuse(i) {
+  const m = K.bag[i]; if (K.step !== "who" || K.out.includes(m)) return;
+  if (m === K.c.bag[0]) { K.step = "fix"; K.note = said("yes", "Got it.", `It's the ${medName(m[0])}.`); sfx.good(2); buzz(20); }
+  else { lose(); K.out.push(m); K.clues = Math.min(K.c.clues.length, K.clues + 1); K.note = said("no", `Not ${medName(m[0])}.`, m[2]); sfx.bad(); buzz(40); }
+  draw();
+}
+const medName = n => n[0].toLowerCase() + n.slice(1);
+function act(i) {
+  const f = K.fixes[i]; if (K.step !== "fix" || K.tried.includes(f)) return;
+  if (f !== K.c.fixes[0]) { lose(); K.tried.push(f); K.note = said("no", "Not that.", f[1]); sfx.bad(); buzz(40); return draw(); }
+  K.step = "done"; K.note = said("yes", K.stars === STARS ? "Case closed." : "Sorted.", `${K.c.who[0]} is in safe hands.`);
+  Q.got.push(K.stars); save.xp += Q.daily ? 5 + K.stars * 5 : 2 + K.stars;
+  if (Q.daily && Q.got.length >= DAILY) save.mystLog[Q.day] = 1 + total();
+  persist(); draw(); sfx.win(); if (K.stars === STARS) confetti(); celebrateLevel();
+}
+const total = () => Q.got.reduce((a, b) => a + b, 0);
+function end() {
+  K = null; const t = total(), max = DAILY * STARS;
+  $("mTitle").textContent = Q.daily ? "Mystery Medicine" : "Practice"; $("mStars").innerHTML = "";
+  $("mBody").innerHTML = `<div class="mend"><h2>${t === max ? "Nothing gets past you" : t >= max * .6 ? "Good detective work" : "They nearly got away"}</h2><p class="mtotal">${t} of ${max} stars</p>
+    <ul>${Q.got.map((n, i) => { const c = Q.deck[i]; return `<li>${packOf(c.bag[0][0], c.bag[0][1], 40)}<div><b>${esc(c.bag[0][0])}</b><span>${esc(c.problem)}</span></div>${stars(n)}</li>`; }).join("")}</ul>
+    ${Q.daily ? `<button class="big primary mid" id="mShare">${icon("share")}<span class="lbl">Share my result</span></button>` : ""}<div class="row"><button class="big hot mid" id="mAgain">${Q.daily ? "Practise more" : "Three more"}</button><button class="big soft mid" id="mHome">Home</button></div>
+    ${Q.daily ? `<p class="nextdaily">New patients in ${untilTomorrow()}${streak() > 1 ? `. ${streak()} days in a row` : ""}</p>` : ""}</div>`;
+  if ($("mShare")) $("mShare").onclick = () => send(shareText(), $("mShare"));
+  $("mAgain").onclick = () => open(false); $("mHome").onclick = () => window.SH.renderHome();
+}
+function shareText() {
+  return `🔎 MedSwot: Mystery Medicine #${Q.day} ${total()}/${DAILY * STARS}\n${Q.got.map(n => "⭐".repeat(n) + "▫️".repeat(STARS - n)).join("\n")}\nWhich medicine did it?\n${location.href.split("#")[0].split("?")[0]}`;
 }
 function help() {
   const el = $("mHelp");
   el.innerHTML = `<div class="paper mh" role="dialog" aria-modal="true" aria-labelledby="mhT"><h2 id="mhT">How to play</h2>
-    <p>One medicine is hidden. Find it in six guesses. Each guess fills four boxes that compare your medicine with the hidden one.</p>${KEY}
-    <dl><dt>Used for</dt><dd>The condition it treats. Yellow means a different condition, but both are mental health medicines or both are physical health medicines.</dd>
-    <dt>How it works</dt><dd>Whether it blocks or activates its target, and the type of target. Yellow means part of this is right.</dd>
-    <dt>Acts in</dt><dd>The main place in the body where it works.</dd>
-    <dt>Main check</dt><dd>The test or measurement to keep an eye on.</dd>
-    <dt>Extra clues</dt><dd>A side effect after two wrong guesses, a patient's words after three, and the first letter after five.</dd></dl>
+    <p>Each patient has a new problem. One medicine in their bag is causing it.</p>
+    <ol><li>Read the clue and tap the culprit.</li><li>Choose what to do about it.</li></ol>
+    <p>You start each case with three stars. An extra clue or a wrong tap costs one. There are three new patients a day.</p>
     <button class="big primary mid" id="mhClose">Got it</button></div>`;
-  el.classList.add("show"); $("mystery").inert = true; $("mhClose").onclick = closeHelp; $("mhClose").focus({ preventScroll: true }); el.firstChild.scrollTop = 0;
+  el.classList.add("show"); $("mystery").inert = true; $("mhClose").onclick = closeHelp; $("mhClose").focus({ preventScroll: true });
 }
 function closeHelp() { if (!$("mHelp").classList.contains("show")) return; $("mHelp").classList.remove("show"); $("mystery").inert = false; $("mHelpBtn").focus({ preventScroll: true }); }
 $("mHelpBtn").onclick = help; $("mHelp").onclick = e => { if (e.target === $("mHelp")) closeHelp(); };
-function open(daily) {
-  const day = todayNo();
-  if (daily) { if (save.myst.day !== day) save.myst = { day, g: [] }; Q = { a: answerFor(day), g: save.myst.g, daily, day }; }
-  else { const pool = inFocus(save.focus).filter(m => m !== answerFor(day)); Q = { a: pick(pool), g: [], daily: false }; }
-  Q.over = Q.g.length >= GUESSES || Q.g.includes(Q.a.id);
-  show("mystery"); $("mIn").value = ""; draw(); picker();
-}
-function draw(fresh) {
-  const { a, g } = Q, won = g.includes(a.id), wrong = g.filter(id => id !== a.id).length;
-  $("mTitle").textContent = Q.daily ? `Mystery Medicine #${Q.day}` : "Mystery Medicine: practice";
-  $("mHow").textContent = g.length ? `${Q.over ? "" : `${GUESSES - g.length} guess${GUESSES - g.length > 1 ? "es" : ""} left`}` : `One of ${MEDS.length} medicines is hidden. Type any medicine and the colours show how close you are. You have six guesses.`;
-  $("mRows").innerHTML = !g.length ? KEY + example() : KEY + heads() + g.map((id, i) => `<div class="mrow ${fresh && i === g.length - 1 ? "fresh" : ""}"><b>${esc(byId[id].name)}</b>${cells(byId[id], a)}</div>`).join("");
-  const clues = []; if (!won && !Q.over) { if (g.some(id => id !== a.id && compare(byId[id], a).every(c => c[1] === "g"))) clues.push("All four match, but it is a <b>different medicine</b>"); if (wrong >= 2) clues.push(`Can cause <b>${esc(a.se[1].toLowerCase())}</b>`); if (wrong >= 3) clues.push(`A patient says <b>“${esc(a.say)}”</b>`); if (wrong >= 5) clues.push(`Starts with <b>${a.name[0]}</b>, ${a.name.replace(/[^a-z]/gi, "").length} letters`); }
-  $("mClue").innerHTML = clues.length ? clues.map(c => `<p>${c}</p>`).join("") : ""; $("mClue").classList.toggle("on", !!clues.length);
-  $("mPick").style.display = Q.over ? "none" : ""; $("mEnd").innerHTML = "";
-  if (Q.over) {
-    $("mEnd").innerHTML = `<div class="mwin">${packOf(a.name, a.str, 70)}<div><h2>${won ? pick(["Got it", "Nailed it", "Clinically impressive"]) : `It was ${esc(a.name)}`}</h2><p>${esc(a.name)} ${{ block: "blocks", start: "switches on", part: "partly switches on" }[a.act]} the ${esc(lower(a.hit.split("|")[0]))}. ${esc(a.flow[1])}.</p></div></div><p class="pearl2">${esc(a.pearl)}</p>
-    ${Q.daily ? `<button class="big primary mid" id="mShare">${icon("share")}<span class="lbl">Share my guesses</span></button>` : ""}<div class="row"><button class="big hot mid" id="mAgain">${Q.daily ? "Practise one" : "Another"}</button><button class="big soft mid" id="mTreat">Treat with it</button></div>${Q.daily ? `<p class="nextdaily">Next mystery in ${untilTomorrow()}${streak() > 1 ? `. ${streak()} days in a row` : ""}</p>` : ""}`;
-    if ($("mShare")) $("mShare").onclick = () => send(shareText(), $("mShare")); $("mAgain").onclick = () => open(false); $("mTreat").onclick = () => startJob([a.id]);
-  }
-  const box = $("mScroll"); if (fresh) box.scrollTop = Q.over ? 0 : box.scrollHeight;
-}
-function shareText() {
-  const won = Q.g.includes(Q.a.id), sq = { g: "🟩", y: "🟨", r: "⬜" };
-  return `🔎 MedSwot: Mystery Medicine #${Q.day} ${won ? Q.g.length : "X"}/${GUESSES}\n${Q.g.map(id => compare(byId[id], Q.a).map(x => sq[x[1]]).join("")).join("\n")}\n${location.href.split("#")[0].split("?")[0]}`;
-}
-function guess(id) {
-  if (Q.over || Q.g.includes(id)) return; Q.g.push(id); const won = id === Q.a.id; Q.over = won || Q.g.length >= GUESSES;
-  if (Q.daily) { if (Q.over) { save.mystLog[Q.day] = won ? Q.g.length : 0; save.xp += won ? 40 : 10; } persist(); } else if (Q.over) { save.xp += won ? 10 : 3; persist(); }
-  $("mIn").value = ""; $("mIn").blur(); draw(true); picker();
-  const c = compare(byId[id], Q.a); c.forEach(([, k], i) => setTimeout(() => beep([{ g: 740, y: 560, r: 300 }[k]], .07, "triangle", .08), i * 160));
-  if (won) setTimeout(() => { confetti(); sfx.win(); celebrateLevel(); }, 850); else if (Q.over) setTimeout(sfx.bad, 850);
-}
-// No list to browse: names appear only once you type, so a spelling slip never costs a guess
-const FEW = 6;
-function near(a, b) { // letters to change to get from one word to the other
-  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) row = row.reduce((out, _, j) => (out.push(j ? Math.min(row[j] + 1, out[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1])) : i), out), []);
-  return row[b.length];
-}
-function matches(v) {
-  const all = MEDS.filter(m => !Q.g.includes(m.id)).sort((a, b) => a.name.localeCompare(b.name)), low = m => m.name.toLowerCase();
-  const hits = [...all.filter(m => low(m).startsWith(v)), ...all.filter(m => !low(m).startsWith(v) && (low(m) + " " + m.cls.toLowerCase()).includes(v))];
-  return hits.length || v.length < 4 ? hits : all.filter(m => near(v, low(m).slice(0, v.length + 1)) <= 2 || near(v, low(m)) <= 2);
-}
-function picker(note) {
-  const v = $("mIn").value.trim().toLowerCase(), hits = v ? matches(v) : [], used = v && MEDS.some(m => Q.g.includes(m.id) && near(v, m.name.toLowerCase()) <= (v.length < 4 ? 0 : 2));
-  const msg = used && !hits.length ? "You have already tried that one." : v && !hits.length ? "That one isn't in the game. Try another." : note === "choose" ? "Tap the one you mean." : "";
-  $("mList").innerHTML = (msg ? `<p>${msg}</p>` : "") + hits.slice(0, FEW).map(m => `<button data-id="${m.id}">${esc(m.name)}</button>`).join("");
-}
-$("mIn").oninput = () => picker();
-$("mForm").onsubmit = e => {
-  e.preventDefault(); const v = $("mIn").value.trim().toLowerCase(); if (!v) return $("mIn").focus();
-  const hits = matches(v), exact = hits.find(m => m.name.toLowerCase() === v), sure = exact || hits.length === 1 && hits[0].name.toLowerCase().startsWith(v) && hits[0];
-  if (sure) guess(sure.id); else picker("choose");
-};
-$("mList").onclick = e => { const b = e.target.closest("button"); if (b) guess(b.dataset.id); };
 $("mBack").onclick = () => window.SH.renderHome();
 $("btnMystery").onclick = () => open(true);
 
@@ -138,9 +118,9 @@ $("btnForm").onclick = () => { tab = save.focus; shelf(); show("formulary"); };
 $("fBack").onclick = () => window.SH.renderHome();
 
 function home() {
-  const n = todayNo(), done = save.mystLog[n], s = streak();
-  $("mystLabel").textContent = done ? `Got it in ${done}` : done === 0 ? "Back tomorrow" : save.myst.day === n && save.myst.g.length ? `${GUESSES - save.myst.g.length} guesses left` : s ? `${s}-day streak` : "Six guesses";
+  const today = save.myst.day === todayNo() ? save.myst.s : [], left = DAILY - today.length, s = streak();
+  $("mystLabel").textContent = !left ? `${today.reduce((a, b) => a + b, 0)} of ${DAILY * STARS} stars` : today.length ? `${left} patient${left > 1 ? "s" : ""} left` : s ? `${s}-day streak` : "Which one did it?";
 }
 window.SH.home.push(home); home();
-window.__myst = { open, guess, get Q() { return Q; }, shelf, compare }; // test hook
+window.__myst = { open, accuse, act, shelf, get Q() { return Q; }, get K() { return K; } }; // test hook
 })();

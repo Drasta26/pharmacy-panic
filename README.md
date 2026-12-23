@@ -8,7 +8,7 @@ Pick a medicine, dive inside the patient, land it on its target and hold its lev
 
 ## Modes
 - **Inside Job:** the main game. Three patients a shift. Choose the medicine, drag it to its target, then keep the level in the green while other medicines try to join in. Warn about the real side effects and book the right checks. Play all medicines, mental health only or physical health only.
-- **Mystery Medicine:** one a day, six guesses, the same for everyone. Each guess is compared by what it is used for, how it works, where it acts and its main check. A grid to share and unlimited practice.
+- **Mystery Medicine:** three patients a day, the same for everyone. Each has a new problem, and one medicine in the bag is causing it. Tap the culprit, then choose what to do. Extra clues and wrong taps cost stars. Unlimited practice too.
 - **Formulary:** every medicine you meet goes on your shelf, with four skills to master for each.
 - **Daily Shift:** ten prescriptions to check. Tap the two things that clash, or hand it out if it's safe. Ten patients, the same for everyone. One scored go, a spoiler-free grid to share, and a streak. You can quit and carry on. Afterwards you can stay on for overtime: against the clock until three mistakes, with a tea break and a choice of power-up every fifth patient. Challenge links work with `?beat=1234`.
 - **Practice:** no timer. By topic, your weak spot, expert only, or your own mistakes. Calculations are typed, with new numbers each time.
@@ -24,7 +24,8 @@ Many were checked against SmPCs, the MHRA, NICE, SPS and FSRH guidance in Decemb
 > This game is for education and fun only. It is not clinical advice. Always check the current BNF, the SmPC and local guidance.
 
 ## Add cases
-- **Medicine:** add an `M(...)` entry in `meds.js`, with its half-life in `HL`. Inside Job, Mystery Medicine and the Formulary all read from it.
+- **Medicine:** add an `M(...)` entry in `meds.js`, with its half-life in `HL`. Inside Job and the Formulary read from it.
+- **Mystery case:** add a `C(...)` entry in `cases.js`. The culprit goes first in the bag, the right action first in the fixes.
 - **Prescription:** add an `S(...)` (danger) or `safe(...)` line in `scripts.js`. The format is explained at the top of the file. The first fix is the right one; the game shuffles them.
 - **Question:** add a card in `cards.js` with `ok` (right), `no` and `no2` (wrong) and a `pearl`.
 

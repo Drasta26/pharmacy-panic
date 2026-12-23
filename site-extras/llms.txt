@@ -4,7 +4,7 @@
 
 - Inside Job: treat a patient from the inside.
 - Daily Shift: ten prescriptions to check each day.
-- Mystery Medicine: one hidden medicine a day, six guesses.
+- Mystery Medicine: three patients a day; find which medicine is causing the problem, then what to do.
 - Practice, Formulary and Interaction watch.
 - No sign-up, adverts or trackers.
 
