@@ -127,7 +127,7 @@ function buildDeck(mode) {
     const deck = mix(fresh, Math.random, 10);
     return deck.length === 10 || S_topic === "mistakes" ? (S_topic === "mistakes" ? shuffle(pool).slice(0, 10) : deck) : [...deck, ...mix(pool.filter(c => !deck.includes(c)), Math.random, 10 - deck.length)];
   }
-  // Rush climbs: students' cases, then trainees', then everything
+  // Overtime ("rush" in the code and the scores table) is what follows the ten daily patients. It climbs: students' cases, then trainees', then everything
   const today = buildDeck("daily"), pool = ALL.filter(c => !today.includes(c)); // no spoilers for the Daily
   const unseen = l => { const all = pool.filter(c => c.lvl === l), u = all.filter(c => !save.seen.includes(c.id)); return u.length > 11 ? u : all; };
   const l1 = mix(unseen(1), Math.random, 6), l2 = mix(unseen(2), Math.random, 8), easy = [...l1, ...l2], rest = mix(pool.filter(c => !easy.includes(c)), Math.random, ALL.length);
@@ -152,7 +152,7 @@ const unpack = w => list(w).map(([id, kind]) => ({ c: byId[id], kind })).filter(
 // The Daily is saved as you go, so quitting can't undo an answer, a hint or a clash you've already found
 const keepRun = (i, mid = null) => { if (S.mode === "daily" && !S.replay) save.run = { n: S.day, i, mid, ms: S.ms, score: S.score, streak: S.streak, bestStreak: S.bestStreak, right: S.right, answered: S.answered, xp: S.xp, hints: S.hints, marks: S.marks, caught: S.caught, dangers: S.dangers, wrong: S.wrong.map(w => [w.c.id, w.kind]) }; };
 const multiplier = () => Math.min(4, 1 + Math.floor(S.streak / 3));
-// Rush: starts gentle and keeps tightening, whatever you drink
+// Overtime: starts gentle and keeps tightening, whatever you drink
 function timeLimit(c) {
   if (S.mode !== "rush") return 0;
   const base = ((c.type === "script" ? 19 : 14) + (c.lvl - 1) * 2) * Math.max(.55, 1 - S.answered * .015);
@@ -191,7 +191,7 @@ function deal() {
     S.phase = "check";
     $("say").textContent = S.back ? "Me again. Have another look?" : c.say;
     slip.className = "slip rx" + (c.items.length > 2 ? " many" : "");
-    slip.innerHTML = `<div class="rx-head"><span>${esc(c.kind)}</span>${dots(c)}${c.kind.startsWith("Buying") ? "" : tgt("d", esc(c.date), "date")}</div>
+    slip.innerHTML = `<p class="howto" id="howto" aria-live="polite"></p><div class="rx-head"><span>${esc(c.kind)}</span>${dots(c)}${c.kind.startsWith("Buying") ? "" : tgt("d", esc(c.date), "date")}</div>
       <div class="rx-pt"><b>${esc(c.name)}</b>${tgt("age", "Age " + c.age)}${c.facts.map((f, i) => tgt("f" + i, esc(f))).join("")}</div>
       <div class="rx-sec"><h4>Already takes</h4><div class="chips">${c.meds.length ? c.meds.map((m, i) => tgt("m" + i, esc(m))).join("") : `<span class="none">No other medicines</span>`}</div></div>
       <div class="rx-sec"><h4>${c.kind.startsWith("Buying") ? "Wants to buy" : "To dispense"}</h4>${c.items.map(([d, sig], i) => `<div class="item">${tgt("r" + i, esc(d), "drug")}${tgt("s" + i, esc(sig), "sig")}</div>`).join("")}</div>`;
@@ -208,7 +208,7 @@ function deal() {
   }
   slip.scrollTop = 0; slip.classList.add("in");
   S.openAt = performance.now() + 380; // a double tap on Next can't answer the next case
-  // later in a Rush, some patients come with a twist
+  // later in overtime, some patients come with a twist
   S.event = S.mode === "rush" && S.answered > 6 && S.answered % 5 === 3 ? pick(["phone", "vip"]) : "";
   if (S.event) toast(S.event === "vip" ? "The area manager is watching: triple points" : "The phone's ringing: less time, double points");
   S.t0 = performance.now();
@@ -276,8 +276,8 @@ function runTimer(from) {
 const early = () => performance.now() < S.openAt;
 function askFoot() {
   const first = S.pick && $("slip").querySelector(`[data-k="${S.pick}"]`).textContent;
-  $("foot").innerHTML = `<p class="ask">${first ? `<b>${esc(first)}</b> clashes with...?` : S.tip ? `${icon("book")} The book says: <b>check ${S.tip}</b>.` : `<b>Tap the two things that clash</b>, or the one mistake.`}</p>
-    <div class="row2">${first ? `<button class="big hot mid" id="btnAlone">It's wrong by itself</button>` : `<button class="big primary mid" id="btnSafe">${icon("check")}Safe to hand out</button>`}${S.hints ? `<button class="big soft mid" id="btnHint" title="Says where to look, for half points">${icon("book")}Look it up</button>` : ""}</div>`;
+  $("howto").innerHTML = first ? `<b>${esc(first)}</b> clashes with...?` : S.tip ? `${icon("book")} The book says: <b>check ${S.tip}</b>.` : `<b>Tap the two things that clash</b>, or the one mistake.`;
+  $("foot").innerHTML = `<div class="row2">${first ? `<button class="big hot mid" id="btnAlone">It's wrong by itself</button>` : `<button class="big primary mid" id="btnSafe">${icon("check")}Safe to hand out</button>`}${S.hints ? `<button class="big soft mid" id="btnHint" title="Says where to look, for half points">${icon("book")}Look it up</button>` : ""}</div>`;
   if (first) $("btnAlone").onclick = () => check([S.pick]); else $("btnSafe").onclick = () => check(null);
   if (S.hints) $("btnHint").onclick = hint;
 }
@@ -388,7 +388,7 @@ function settle(kind) {
     `<button class="big primary mid" id="btnNext">${over || last ? "See my results" : "Next patient"}</button>`;
   $("btnNext").onclick = next; $("foot").scrollTop = 0; S.typed = null; $("btnNext").focus({ preventScroll: true });
   S.readyAt = performance.now() + 350; // a double tap can't skip the pearl
-  // Rush keeps moving after a right answer; tap the card to stop and read it
+  // Overtime keeps moving after a right answer; tap the card to stop and read it
   if (S.mode === "rush" && good) {
     const run = S, at = S.i, wait = 1500 + c.pearl.length * 14; $("btnNext").classList.add("auto"); $("btnNext").style.setProperty("--wait", wait + "ms");
     const go = setTimeout(() => { if (S === run && S.i === at && !S.hold && $("game").classList.contains("active") && !document.hidden) next(); }, wait);
@@ -406,7 +406,7 @@ function next() {
   deal();
 }
 
-// Every fifth Rush patient: a breather and a choice that shapes the rest of the run
+// Every fifth overtime patient: a breather and a choice that shapes the rest of the run
 const clinic = () => Math.max(500, Math.round(S.score * .3 / 50) * 50);
 // [key, name, HUD badge, what it does, take it, offer it only if]
 const PERKS = [
@@ -487,8 +487,8 @@ function results(title) {
   $("rStats").innerHTML = `<div><b>${S.score.toLocaleString()}</b>score</div><div><b>${S.right}/${S.answered}</b>right</div>${S.mode === "daily" && S.ms ? `<div><b>${clock(S.ms)}</b>time</div>` : `<div><b>${acc}%</b>accuracy</div>`}<div><b>${S.bestStreak}</b>best run</div>`;
   $("rCareer").innerHTML = careerBar(S.xp); $("rCareer").classList.toggle("up", careerLevel(save.xp) > save.level);
   $("btnShare").style.display = S.mode === "practice" || S.replay ? "none" : "";
-  $("btnAgain").lastChild.textContent = S.viewed ? "Replay" : S.mode === "daily" ? "Rush Hour" : "Again";
-  $("rNext").textContent = S.mode === "daily" ? `Next Daily Shift in ${untilTomorrow()}` : S.mode === "rush" && S.lives <= 0 && S.wrong.length && save.best <= S.score ? `Finished off by ${S.wrong[S.wrong.length - 1].c.cat}` : S.mode === "rush" && save.best > S.score ? `${(save.best - S.score).toLocaleString()} points off your best` : "";
+  $("btnAgain").lastChild.textContent = S.mode === "daily" ? "Overtime" : "Again";
+  $("rNext").textContent = S.mode === "daily" ? `Overtime: keep serving until three mistakes. Next Daily Shift in ${untilTomorrow()}` : S.mode === "rush" && S.lives <= 0 && S.wrong.length && save.best <= S.score ? `Finished off by ${S.wrong[S.wrong.length - 1].c.cat}` : S.mode === "rush" && save.best > S.score ? `${(save.best - S.score).toLocaleString()} points off your best` : "";
   const seen = new Set(), wrong = S.wrong.filter(w => !seen.has(w.c.id) && seen.add(w.c.id));
   $("rRecap").innerHTML = wrong.length ? `<h3>Take these home</h3>` + wrong.map(({ c }) => `<div class="item"><b>${esc(c.type === "script" ? c.name + ": " + (c.pair && c.danger ? c.pair.slice(0, 2).join(" + ") : c.items[0][0]) : c.who)}</b>${c.type === "question" ? `<p class="q-back">${esc(c.text)}</p>` : ""}<span class="a">${esc(c.type === "question" ? c.ok : c.danger ? c.acts[0] : "Safe to hand out")}</span><p>${esc(c.pearl)}</p></div>`).join("") : "";
   $("result").scrollTop = 0;
@@ -503,7 +503,7 @@ function shareText() {
   while (sq.length) rows.push(sq.splice(0, 10).join(""));
   const grid = rows.slice(0, 5).join("\n"), lost = S.dangers - S.caught;
   const line = lost ? `💀 ${lost} patient${lost > 1 ? "s" : ""} left saying "Lovely, thanks! See you next month."` : S.wrong.length ? "No dangerous script got past me." : "Nobody was harmed. Not even me.";
-  return `💊 Script Happens ${S.mode === "daily" ? `#${S.day} ${S.right}/${S.answered}${S.ms ? ` in ${clock(S.ms)}` : ""}` : `Rush Hour ${S.score.toLocaleString()} · ${S.answered} patients`}${S.mode === "daily" && st > 1 ? ` · ${st}-day streak` : ""}\n${grid}\n${line}\n${url}`;
+  return `💊 Script Happens ${S.mode === "daily" ? `#${S.day} ${S.right}/${S.answered}${S.ms ? ` in ${clock(S.ms)}` : ""}` : `Overtime ${S.score.toLocaleString()} · ${S.answered} patients`}${S.mode === "daily" && st > 1 ? ` · ${st}-day streak` : ""}\n${grid}\n${line}\n${url}`;
 }
 async function share() {
   const text = shareText();
@@ -516,7 +516,7 @@ async function share() {
 function renderStats() {
   const cats = Object.entries(save.cat).sort((a, b) => b[1].total - a[1].total);
   const days = Object.keys(save.daily).length;
-  let html = `<div class="career">${careerBar()}</div><div class="rstats"><div><b>${save.played}</b>shifts played</div><div><b>${save.best.toLocaleString()}</b>Rush best</div><div><b>${days}</b>daily shifts</div><div><b>${streakDays()}</b>day streak</div><div><b>${save.seen.length}/${ALL.length}</b>cases seen</div><div><b>${save.mistakes.length}</b>to revise (right twice clears one)</div></div>`;
+  let html = `<div class="career">${careerBar()}</div><div class="rstats"><div><b>${save.played}</b>shifts played</div><div><b>${save.best.toLocaleString()}</b>overtime best</div><div><b>${days}</b>daily shifts</div><div><b>${streakDays()}</b>day streak</div><div><b>${save.seen.length}/${ALL.length}</b>cases seen</div><div><b>${save.mistakes.length}</b>to revise (right twice clears one)</div></div>`;
   html += `<h3 class="al-h">Your patients <small>${SCRIPTS.filter(c => save.who[c.id]).length} of ${SCRIPTS.length} looked after</small></h3><div class="album" id="album">${SCRIPTS.map(c => { const w = save.who[c.id]; return `<button class="${w == null ? "new" : w ? "ok" : "hurt"}" data-id="${c.id}" aria-label="${w == null ? "Not met yet" : esc(c.name) + (w ? ", looked after" : ", let down")}">${w == null ? "<i>?</i>" : FX.personFor(c, w ? "happy" : "sad") + `<span>${esc(c.name)}</span>`}</button>`; }).join("")}</div><p class="al-say" id="alSay" aria-live="polite">Tap a face to see how they're doing.</p>`;
   if (!cats.length) html += `<p class="tag">Play a shift to see your strengths and weak spots.</p>`;
   else {
@@ -537,10 +537,9 @@ function renderHome() {
   if (S) clearInterval(S.timer);
   FX.pairClear();
   const n = todayNo(), d = save.daily[n], beat = challengeScore(), st = streakDays();
-  $("dailyLabel").textContent = d ? `${d.right}/${DAILY_LEN} today` : save.run && save.run.n === n ? `Patient ${Math.min(DAILY_LEN, save.run.i + 1)} next` : "Ten patients";
+  $("dailyLabel").textContent = d ? `${d.right}/${DAILY_LEN}. Stay for overtime?` : save.run && save.run.n === n ? `Patient ${Math.min(DAILY_LEN, save.run.i + 1)} next` : "Ten patients";
   $("week").innerHTML = `<b>${st ? `${st} day${st > 1 ? "s" : ""}` : "New"}</b><span>${[6, 5, 4, 3, 2, 1, 0].map(k => `<i class="${save.daily[n - k] ? "on" : k ? "" : "now"}"></i>`).join("")}</span>`;
-  $("rushLabel").textContent = save.best ? `Best ${save.best.toLocaleString()}` : "Three strikes";
-  $("challenge").textContent = beat ? `A mate scored ${beat.toLocaleString()} in Rush Hour. Beat them?` : "";
+  $("challenge").textContent = beat ? `A mate scored ${beat.toLocaleString()} in overtime. Tap to beat them` : "";
   $("challenge").classList.toggle("show", !!beat);
   $("pipSay").textContent = !save.played ? "New here? Press Play. Three patients, five minutes, no lectures." : st > 1 ? `${st} days in a row! Tap me for a joke.` : "Back again? Good. Tap me for a joke.";
   window.SH.home.forEach(f => f());
@@ -566,7 +565,7 @@ function confetti() {
 
 // ---------- wiring ----------
 $("btnDaily").onclick = () => save.daily[todayNo()] ? viewDaily() : start("daily");
-$("btnRush").onclick = () => start("rush");
+$("challenge").onclick = () => start("rush");
 $("btnPractice").onclick = () => {
   const w = weakest(), nm = save.mistakes.length, chip = (t, l, c = "") => `<button class="chip ${c}" data-t="${esc(t)}">${esc(l)}</button>`;
   $("topics").innerHTML = (nm ? chip("mistakes", `My mistakes (${nm})`, "weak") : "") + (w ? chip("weak", `Weak spot: ${w}`, "weak") : "") + chip("all", "Everything") + chip("expert", "Expert only", "expert") + TOPICS.map(t => chip(t, t)).join("");
@@ -587,7 +586,7 @@ $("btnQuit").onclick = () => {
 };
 $("btnMute").onclick = () => { save.mute = !save.mute; persist(); hud(); };
 $("btnShare").onclick = share;
-$("btnAgain").onclick = () => { start(S.viewed ? "daily" : S.mode === "daily" ? "rush" : S.mode); };
+$("btnAgain").onclick = () => { start(S.mode === "daily" ? "rush" : S.mode); };
 $("btnHome").onclick = renderHome;
 document.addEventListener("keydown", e => {
   if (!$("game").classList.contains("active") || !S || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;

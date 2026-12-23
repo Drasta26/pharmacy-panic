@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const cfg = window.LEADERBOARD || {};
 const enabled = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
 const PENDING = "scriptHappens.pendingScore";
-let sb = null, user = null, tab = "rush";
+let sb = null, user = null, tab = "daily";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const show = id => { document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); $(id).classList.add("active"); };
 
@@ -94,7 +94,7 @@ async function onPost() {
 
 // wiring
 // My stats and the leaderboard share one page with two tabs
-document.querySelectorAll(".seg button").forEach(b => b.onclick = () => b.dataset.v === "leader" ? openBoard("rush") : $("btnStats").click());
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => b.dataset.v === "leader" ? openBoard("daily") : $("btnStats").click());
 $("btnLeaderBack").onclick = () => $("btnHome").click();
 document.querySelectorAll(".lbtab").forEach(b => b.onclick = () => openBoard(b.dataset.t));
 $("btnPost").onclick = onPost;

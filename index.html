@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Script Happens 💊 The pharmacy game</title>
-<meta name="claude:search" content="A warm, illustrated game for pharmacy students and pharmacists. Inside Job: treat a patient from the inside, land the medicine on its target and hold its level in the safe window. Mystery Medicine: one a day, six guesses. Plus a daily shift of prescriptions to check, a timed Rush Hour and a formulary to collect, with a mental health or physical health focus.">
+<meta name="claude:search" content="A warm, illustrated game for pharmacy students and pharmacists. Inside Job: treat a patient from the inside, land the medicine on its target and hold its level in the safe window. Mystery Medicine: one a day, six guesses. Plus a daily shift of prescriptions to check, with overtime if you want more, and a formulary to collect, with a mental health or physical health focus.">
 <meta name="description" content="Script Happens: a funny pharmacy game. Treat patients from the inside, crack the mystery medicine, check the script. For students, trainees and pharmacists.">
 <meta property="og:title" content="Script Happens 💊 Can you survive the shift?">
 <meta property="og:description" content="Dive inside a patient, hit the target, stay in the window. For pharmacy people.">
@@ -45,7 +45,7 @@
       </div>
       <div class="pip-bubble" id="pipSay"></div>
     </div>
-    <div id="challenge" class="challenge"></div>
+    <button id="challenge" class="challenge"></button>
     <div class="menu">
       <div class="hero">
         <button class="herobtn" id="btnJob">
@@ -54,10 +54,9 @@
         </button>
         <div class="focus" id="focus" role="group" aria-label="Which medicines"><button data-f="all">All</button><button data-f="mh">Mental health</button><button data-f="ph">Physical health</button></div>
       </div>
-      <div class="trio">
-        <button class="big primary" id="btnDaily"><span class="lbl">Daily<br>Shift<small id="dailyLabel"></small></span><span class="week" id="week" aria-label="Daily streak"></span></button>
-        <button class="big plum" id="btnMystery"><span class="lbl">Mystery<br>Medicine<small id="mystLabel"></small></span></button>
-        <button class="big amber" id="btnRush"><span class="lbl">Rush<br>Hour<small id="rushLabel"></small></span></button>
+      <div class="duo">
+        <button class="big primary" id="btnDaily"><span class="lbl">Daily Shift<small id="dailyLabel"></small></span><span class="week" id="week" aria-label="Daily streak"></span></button>
+        <button class="big plum" id="btnMystery"><span class="lbl">Mystery Medicine<small id="mystLabel"></small></span></button>
       </div>
       <div class="minirow three">
         <button class="tile" id="btnPractice" aria-expanded="false"><span><svg class="i"><use href="#i-book"/></svg></span>Practice</button>
@@ -138,7 +137,7 @@
     <div class="paper">
       <h2>Scores</h2>
       <div class="lbtabs seg" role="group" aria-label="Show"><button class="" data-v="stats" aria-pressed="false">My stats</button><button class="on" data-v="leader" aria-pressed="true">Leaderboard</button></div>
-      <div class="lbtabs"><button class="lbtab on" data-t="rush">Rush Hour</button><button class="lbtab" data-t="daily">Today's shift</button></div>
+      <div class="lbtabs"><button class="lbtab on" data-t="daily">Today's shift</button><button class="lbtab" data-t="rush">Overtime</button></div>
       <div id="lbBody"></div>
       <p class="lbauth" id="lbAuth"></p>
       <button class="big soft" id="btnLeaderBack" style="justify-content:center">Home</button>
