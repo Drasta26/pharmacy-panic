@@ -80,6 +80,6 @@ function open(btn) {
 function close() { $("clash").classList.remove("show"); $("app").inert = false; if (back) back.focus({ preventScroll: true }); }
 $("clash").onclick = e => { if (e.target === $("clash")) close(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("clash").classList.contains("show")) close(); });
-document.querySelectorAll(".ixgo").forEach(b => b.onclick = () => open(b));
+document.querySelectorAll(".ixgo,.ixmore").forEach(b => b.onclick = () => open(b));
 window.__clash = { CLASH, keyOf, draw, open, close }; // test hook
 })();

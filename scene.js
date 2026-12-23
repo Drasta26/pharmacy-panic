@@ -145,7 +145,7 @@ function shelfRow(start, drift) {
 function buildShelves() {
   const rows = (first, n, driftRow) => Array.from({ length: n }, (_, r) => shelfRow((first + r) * 6, r === driftRow)).join("");
   // desktop: a tower each side of the game. The left one ends in the interaction watch screen.
-  $("towerL").innerHTML = rows(0, 5, 2) + `<div class="unitrow"><div class="behind">${rows(5, 1, 2)}</div><div class="ixstrip side" aria-label="Interaction watch"></div><button class="ixgo"><span>See how they clash</span></button></div>`;
+  $("towerL").innerHTML = rows(0, 5, 2) + `<div class="unitrow"><div class="behind">${rows(5, 1, 2)}</div><div class="ixstrip side" aria-label="Interaction watch"></div></div>`;
   $("towerR").innerHTML = rows(5, 6, 2);
   // phones: shelves only behind the patient, and one at the foot of the home screen
   $("stageShelves").innerHTML = rows(0, 5, 1);
@@ -257,7 +257,7 @@ function nextWatch(el, avoid = []) {
 }
 function startWatch(el) {
   if (!el) return;
-  el.innerHTML = `<div class="st-title">Interaction watch</div><div class="st-a"></div><div class="st-x"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></div><div class="st-b"></div><div class="st-cap"></div>`;
+  el.innerHTML = `<div class="st-title">Interaction watch</div><button class="ixmore" aria-label="More about how these two clash">More</button><div class="st-a"></div><div class="st-x"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></div><div class="st-b"></div><div class="st-cap"></div>`;
   watchEls.push(el); nextWatch(el);
 }
 // Cycle every 9 s; pass the current card's drug words so the watch never hints at the answer

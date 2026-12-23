@@ -99,7 +99,7 @@ $("fBack").onclick = () => window.SH.renderHome();
 
 function home() {
   const n = todayNo(), done = save.mystLog[n], s = streak();
-  $("mystLabel").textContent = done ? `Got it in ${done}` : done === 0 ? "Beaten. Back tomorrow" : save.myst.day === n && save.myst.g.length ? `${GUESSES - save.myst.g.length} guesses left` : s ? `${s}-day streak` : "Six guesses";
+  $("mystLabel").textContent = done ? `Got it in ${done}` : done === 0 ? "Back tomorrow" : save.myst.day === n && save.myst.g.length ? `${GUESSES - save.myst.g.length} guesses left` : s ? `${s}-day streak` : "Six guesses";
 }
 window.SH.home.push(home); home();
 window.__myst = { open, guess, get Q() { return Q; }, shelf, compare }; // test hook

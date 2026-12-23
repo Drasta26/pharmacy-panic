@@ -537,9 +537,9 @@ function renderHome() {
   if (S) clearInterval(S.timer);
   FX.pairClear();
   const n = todayNo(), d = save.daily[n], beat = challengeScore(), st = streakDays();
-  $("dailyLabel").textContent = d ? `${d.right}/${DAILY_LEN} today. Tap to see or share` : save.run && save.run.n === n ? `Carry on from patient ${Math.min(DAILY_LEN, save.run.i + 1)}` : `#${n}. Ten patients`;
+  $("dailyLabel").textContent = d ? `${d.right}/${DAILY_LEN} today` : save.run && save.run.n === n ? `Patient ${Math.min(DAILY_LEN, save.run.i + 1)} next` : "Ten patients";
   $("week").innerHTML = `<b>${st ? `${st} day${st > 1 ? "s" : ""}` : "New"}</b><span>${[6, 5, 4, 3, 2, 1, 0].map(k => `<i class="${save.daily[n - k] ? "on" : k ? "" : "now"}"></i>`).join("")}</span>`;
-  $("rushLabel").textContent = save.best ? `Beat your best: ${save.best.toLocaleString()}` : "Three strikes and you're out";
+  $("rushLabel").textContent = save.best ? `Best ${save.best.toLocaleString()}` : "Three strikes";
   $("challenge").textContent = beat ? `A mate scored ${beat.toLocaleString()} in Rush Hour. Beat them?` : "";
   $("challenge").classList.toggle("show", !!beat);
   $("pipSay").textContent = !save.played ? "New here? Press Play. Three patients, five minutes, no lectures." : st > 1 ? `${st} days in a row! Tap me for a joke.` : "Back again? Good. Tap me for a joke.";
