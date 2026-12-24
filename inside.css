@@ -399,3 +399,30 @@ body:has(#clash.show) .ixstrip :is(.st-a,.st-b,.st-x,.st-cap){transition:none!im
 @media (max-height:480px) and (orientation:landscape){.ainote{margin:2px auto 3px;padding:2px 8px}#game .slip{padding:3px 10px}#game .rx-sec{margin-top:0}#game .howto{padding:2px;margin-bottom:2px}#game .desk{padding-top:5px;padding-bottom:3px}}
 @media (max-width:780px) and (max-height:700px) and (min-height:481px){#game .desk{flex:1 1 auto!important;min-height:0}#game .band{flex-shrink:99!important}}
 @media (max-width:780px) and (max-height:700px){.mside.noted :is(.msay,.mwho,.mask){display:none}.mside.noted .mface{width:44px}}
+
+/* Sideways phones: the prescription uses the full height and a wider column, so it rarely needs to scroll. Tap targets stay 34px or more. */
+@media (max-height:480px) and (orientation:landscape){
+  #game.active .desk{flex:1 1 0;min-height:0;max-height:none;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px}
+  #game.active .band{width:calc(42% - 20px)}
+  #game .rx-pt{gap:4px;margin-bottom:3px}
+  #game .rx-pt>b{font-size:1rem}
+  #game .rx-sec h4{font-size:.7rem;margin-bottom:1px}
+  #game .chips{gap:4px}
+  #game .howto{font-size:.8rem;line-height:1.2}
+  #game .item{display:flex;flex-wrap:wrap;gap:2px;padding:2px;margin-top:3px}
+  #game .item .tgt{width:auto;flex:1 1 auto}
+  #game .item .drug{font-size:.95rem}
+  /* the AI panel moves into the empty right-hand column, still in full; the person and the answer panel make room for it */
+  #app:has(#game.active)>.ainote{position:absolute;z-index:2;right:max(8px,env(safe-area-inset-right));bottom:max(4px,env(safe-area-inset-bottom));width:calc(42% - 14px);margin:0;padding:4px 8px;font-size:.72rem;line-height:1.25}
+  #game.active .band{bottom:var(--notegap,72px)}
+  #game.active .foot{max-height:calc(100% - var(--notegap,72px) + 6px)}
+  #game .slip.rx:has(.stamp) .lvl{display:none}
+  #game .rx-head>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (max-height:340px) and (orientation:landscape){
+  #game .slip:not(.tight) .tgt,#game .slip:not(.tight) .tgt.date{min-height:32px;padding:3px 8px;font-size:.8rem}
+  #game .slip:not(.tight) .item .drug{font-size:.86rem}
+  #game .rx-head{margin-bottom:1px;padding-bottom:1px}
+  #game .howto{font-size:.74rem;margin-bottom:2px}
+  #game .rx-pt>b{font-size:.92rem}
+}
